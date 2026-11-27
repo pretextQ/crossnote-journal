@@ -86,12 +86,13 @@ python -m http.server 8080
 ├── assets/
 │   ├── css/
 │   │   ├── base.css            # 设计变量与骨架
-│   │   └── components.css      # 各页面组件
+│   │   ├── components.css      # 各页面组件
+│   │   └── public.css          # 首页、AI 分享与作品页
 │   ├── js/
 │   │   ├── ui.js               # DOM 助手、图标、toast、modal
 │   │   ├── store.js            # localStorage 数据层（进度/笔记/答题/模拟）
 │   │   ├── router.js           # hash 路由
-│   │   ├── pages-*.js          # 各页面渲染与事件绑定
+│   │   ├── pages-*.js          # 各页面渲染与事件绑定（含 pages-public.js）
 │   │   ├── routes.js           # 路由注册表
 │   │   ├── app.js              # 外壳、侧边栏、搜索
 │   │   └── data/               # 全部内容数据

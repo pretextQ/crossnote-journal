@@ -45,7 +45,7 @@
     var found = resolve(loc.path);
     if (!viewEl) viewEl = global.document.getElementById('view');
     if (!found) {
-      viewEl.innerHTML = '<div class="empty"><div class="big">404</div><p>这个页面不存在，回<a href="#/">学习中心</a>看看。</p></div>';
+      viewEl.innerHTML = '<div class="empty"><div class="big">404</div><p>这个页面不存在，回<a href="#/">首页</a>或<a href="#/courses">学习中心</a>看看。</p></div>';
       return;
     }
     current = { path: loc.path, query: loc.query, params: found.params, meta: found.route.meta, pattern: found.route.pattern };
