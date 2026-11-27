@@ -1,0 +1,120 @@
+# Jade · 跨境电商学习笔记
+
+一个**纯静态**的跨境电商自学站：九个模块、二十七节课、四十五道题，从「看懂一笔订单」开始，把跨境出口拆成能看懂、能算清、能动手的部分。
+
+没有构建步骤，没有后端，没有外部 CDN，没有 npm 依赖。双击 `index.html` 就能打开，`git push` 到 GitHub Pages 就能上线。
+
+![学习概览](docs/images/home.jpg)
+
+## 它包含什么
+
+| 模块 | 内容 | 难度 |
+|---|---|---|
+| 01 跨境电商全景 | 三种主流模式、一笔订单的完整链路、高频名词地图 | 入门 |
+| 02 平台与店铺基础 | 载体规则差异、站点与账号、卖家后台五个板块 | 入门 |
+| 03 选品与市场调研 | 需求验证的三种方法、竞品分析六维度、粗筛与合规红线 | 进阶 |
+| 04 商品与 Listing | 关键词调研、标题与五点描述、变体与迭代节奏 | 进阶 |
+| 05 流量与广告 | SP/SB/SD 结构、ACOS 与 ROAS 的关系、新品期投放节奏 | 进阶 |
+| 06 定价与成本核算 | 落地成本八项、盈亏平衡点、三种定价策略 | 实战 |
+| 07 国际物流与仓储 | 头程四种方式、FBA 入仓、库存周转与补货公式 | 进阶 |
+| 08 国际结算与合规 | 收款与结汇路径、回款周期、VAT 与产品认证 | 实战 |
+| 09 客服、售后与风险 | 退货差评框架、账号安全、知产投诉、旺季备战 | 实战 |
+
+除课程外还有：
+
+- **术语词典**：60 个高频词条，可按广告 / 商品 / 物流 / 结算 / 平台 / 选品筛选，支持搜索。
+- **对比速查**：5 组对比表（平台与载体、物流方式、广告类型、定价策略、收款方式）。
+- **练习与复习**：45 道单题带解析，答错自动进错题本，答对一次才消掉。
+- **基础计算**：输入售价、采购、头程、佣金、配送费、广告占比，实时算出净利、净利率、盈亏平衡价与目标定价。
+- **模拟订单**：一笔十件订单的六个决策节点，评分叠加现金与客户信任。
+- **笔记与回顾**：在课时页随手记，汇总在一处。
+- **数据与备份**：导出 / 导入 JSON，可跨设备迁移。
+
+## 页面预览
+
+| 学习中心 | 课时阅读 |
+|---|---|
+| ![学习中心](docs/images/courses.jpg) | ![课时阅读](docs/images/lesson.jpg) |
+
+| 术语词典 | 基础计算 |
+|---|---|
+| ![术语词典](docs/images/glossary.jpg) | ![基础计算](docs/images/calc.jpg) |
+
+![移动端](docs/images/mobile.jpg)
+
+## 本地打开
+
+方式一，直接双击：
+
+```bash
+# Windows
+start index.html
+# macOS
+open index.html
+```
+
+方式二，起一个本地服务器（推荐，避免个别浏览器对 file:// 的限制）：
+
+```bash
+python -m http.server 8080
+# 然后打开 http://localhost:8080
+```
+
+> 本项目用 hash 路由（地址形如 `#/lesson/m01l1`），所以放在任意子目录（例如 `https://name.github.io/crossnote-journal/`）都能正常工作，不需要 404 重写规则。
+
+## 部署到 GitHub Pages
+
+仓库里已经带好工作流 `.github/workflows/pages.yml`，推送到 `main` 后：
+
+1. 打开仓库 **Settings → Pages**；
+2. 在 **Build and deployment** 的 Source 里选择 **GitHub Actions**；
+3. 推一次代码，等待 Actions 跑完，站点地址是 `https://<用户名>.github.io/crossnote-journal/`。
+
+也可以不用 Actions：在 Pages 里选 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`，效果一样，因为整个站点就是静态文件。
+
+## 目录结构
+
+```text
+.
+├── index.html                  # 唯一入口
+├── assets/
+│   ├── css/
+│   │   ├── base.css            # 设计变量与骨架
+│   │   └── components.css      # 各页面组件
+│   ├── js/
+│   │   ├── ui.js               # DOM 助手、图标、toast、modal
+│   │   ├── store.js            # localStorage 数据层（进度/笔记/答题/模拟）
+│   │   ├── router.js           # hash 路由
+│   │   ├── pages-*.js          # 各页面渲染与事件绑定
+│   │   ├── routes.js           # 路由注册表
+│   │   ├── app.js              # 外壳、侧边栏、搜索
+│   │   └── data/               # 全部内容数据
+│   │       ├── modules/m01..m09.js
+│   │       ├── quiz/q01..q09.js
+│   │       ├── glossary.js
+│   │       └── compare.js
+│   └── favicon.svg
+├── docs/
+│   ├── CONTENT-SCHEMA.md       # 内容数据结构说明（二次编辑必读）
+│   └── images/                 # README 截图
+└── tools/
+    └── validate-content.mjs    # 内容校验脚本
+```
+
+## 改内容
+
+所有课程内容都在 `assets/js/data/` 里，是普通 JS 对象，不需要构建。改完跑一次校验：
+
+```bash
+node tools/validate-content.mjs
+```
+
+它会检查模块数量、课时结构、区块类型、表格行列是否对齐、题库选项与答案下标等。数据结构详见 [docs/CONTENT-SCHEMA.md](docs/CONTENT-SCHEMA.md)。
+
+## 数据与隐私
+
+进度、笔记、答题记录、模拟结果全部保存在浏览器的 `localStorage`（键名 `crossborder.cj.v1`），**没有任何请求发往服务器**。换设备或清缓存前，去「数据与备份」页导出 JSON。
+
+## 内容声明
+
+课程里的佣金、费率、时效、认证要求均写成区间，仅用于建立判断框架；平台规则与费率会变化，**实操前请以官方最新政策为准**。本站不提供投资或收益建议。
