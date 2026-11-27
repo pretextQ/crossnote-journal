@@ -11,11 +11,13 @@
 
   /* ============ 术语词典 ============ */
   var STAGES = [
-    { n: 1, key: '基础', title: '认识这单生意', en: 'FOUNDATION',
-      desc: '先把名词认全：谁在付钱、货怎么走、钱怎么分。这一层看不懂，后面的讨论都是空的。' },
-    { n: 2, key: '进阶', title: '开始自己做判断', en: 'JUDGEMENT',
+    { n: 1, key: '核心', title: '面试必备 43 词', en: 'CORE 43',
+      desc: '面试官真正会问的那批词：指标、广告、Listing、成本与库存。这一层能张嘴就来，专业面基本就稳了。' },
+    { n: 2, key: '基础', title: '入门还要补的名词', en: 'FOUNDATION',
+      desc: '把生意认全：谁在付钱、货怎么走、钱怎么分。这一层是理解整条链路的地基。' },
+    { n: 3, key: '进阶', title: '开始自己做判断', en: 'JUDGEMENT',
       desc: '开始做决策：选品、定价、投放、库存与合规，每个词背后都是一笔账或一条红线。' },
-    { n: 3, key: '实战', title: '守住不出事', en: 'DEFENCE',
+    { n: 4, key: '实战', title: '守住不出事', en: 'DEFENCE',
       desc: '把风险管住：账号绩效、侵权、认证、纠纷与资金安全，这些词平时用不上，出事时最贵。' }
   ];
   var TAG_ORDER = ['商品', '平台', '选品', '广告', '物流', '结算', '合规', '客服'];
@@ -55,11 +57,11 @@
     var stage = parseInt(query.stage, 10) || 1;
     var activeTag = query.tag || '全部';
     var q = (query.q || '').trim();
-    var counts = { 1: 0, 2: 0, 3: 0 };
+    var counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
     all.forEach(function (g) { counts[g.level || 1] = (counts[g.level || 1] || 0) + 1; });
 
     var html = '<div class="eyebrow">Reference</div><h1 style="margin:8px 0 8px">术语词典</h1>';
-    html += '<p class="lead">' + all.length + ' 个词不是一张平铺的清单，而是三层：先认识、再判断、最后防守。按顺序读，比从头背到尾有用得多。</p>';
+    html += '<p class="lead">第一层是面试必备的 43 个核心词，先把这层啃透；其余按「入门 → 进阶 → 实战」排在下三层，需要时再往下翻。共 ' + all.length + ' 个词。</p>';
 
     html += '<div class="gstage">';
     STAGES.forEach(function (s) {
@@ -84,7 +86,7 @@
     var tags = ['全部'].concat(tagKeys);
 
     html += '<div class="gsearch" style="margin-top:18px">';
-    html += '<input class="input" id="gq" placeholder="搜索术语、英文或释义，会跨三层一起找…" value="' + esc(q) + '">';
+    html += '<input class="input" id="gq" placeholder="搜索术语、英文或释义，四层一起找…" value="' + esc(q) + '">';
     html += '<div class="row wrap">';
     tags.forEach(function (t) {
       var href = '#/glossary?stage=' + stage + (t === '全部' ? '' : '&tag=' + encodeURIComponent(t));
@@ -129,7 +131,7 @@
       var shown = 0;
 
       if (q) {
-        // 搜索：跨三层，按层分组
+        // 搜索：跨四层，按层分组
         var hit = all.filter(function (g) { return matchQuery(g, q); });
         if (activeTag !== '全部') hit = hit.filter(function (g) { return g.tag === activeTag; });
         shown = hit.length;

@@ -220,10 +220,14 @@ for (const g of gloss) {
   termSeen.add(g.term);
   if (g.def && g.def.length < 30) warn('[glossary] 释义过短：' + g.term);
   if (!['商品', '平台', '广告', '物流', '结算', '选品', '合规', '客服'].includes(g.tag)) warn('[glossary] tag 未在建议清单内：' + g.term + ' -> ' + g.tag);
-  if (![1, 2, 3].includes(g.level)) err('[glossary] level 必须为 1/2/3：' + g.term);
+  if (![1, 2, 3, 4].includes(g.level)) err('[glossary] level 必须为 1/2/3/4：' + g.term);
+  if (g.level === 1 && !/^[\s\S]{30,}$/.test(g.def || '')) warn('[glossary] 面试必备词释义过短：' + g.term);
 }
 
 // 对比表
+const lv1 = gloss.filter((g) => g.level === 1).length;
+if (lv1 !== 43) warn('[glossary] 面试必备层应为 43 条，实际 ' + lv1 + ' 条');
+
 const cmpSeen = new Set();
 for (const g of cmp) {
   if (!STR(g.id) || !STR(g.title)) err('[compare] 缺少 id 或 title');

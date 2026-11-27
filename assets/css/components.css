@@ -95,7 +95,7 @@ select.input{border-radius:var(--r-s);min-width:130px}
 .alpha button:hover{background:var(--sage-soft);color:#3f4c2d;border-color:rgba(111,129,83,.3)}
 
 /* ===== glossary 分层 ===== */
-.gstage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 6px}
+.gstage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 6px}
 .gstage-card{display:flex;flex-direction:column;gap:6px;padding:15px 17px;border:1px solid var(--line);border-radius:var(--r-m);
   background:var(--card);transition:border-color .16s,transform .16s;min-width:0}
 .gstage-card:hover{border-color:var(--line-2);transform:translateY(-1px)}
@@ -121,6 +121,9 @@ select.input{border-radius:var(--r-s);min-width:130px}
   margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 .gnav .btn{min-width:0}
 
+@media (max-width:1100px){
+  .gstage{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:860px){
   .gstage{grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 4px}
   .gstage-card{flex-direction:column;gap:3px;padding:11px 14px}
