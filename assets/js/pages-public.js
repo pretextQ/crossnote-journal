@@ -21,7 +21,7 @@
     return '<div class="public-page">' +
       '<section class="public-hero" aria-labelledby="public-title">' +
         '<div class="public-hero-copy"><h1 id="public-title">把 AI 用在<span>跨境电商的具体工作里</span></h1>' +
-          '<p>我是 Jade。我把选品、商品文案和售后里的具体任务拆成可复用的 AI 工作流，分享提示词、练习样例和人工复核方法。</p>' +
+          '<p>我是 PretextQ。我把选品、商品文案和售后里的具体任务拆成可复用的 AI 工作流，分享提示词、练习样例和人工复核方法。</p>' +
           '<div class="public-actions"><a class="btn primary" href="#/ai">看 AI 实操 ' + icon('arrow', 17) + '</a>' +
           '<a class="btn" href="#/portfolio">查看项目作品</a></div></div>' +
         '<a class="feature-work" href="#/ai/' + esc(featured.id) + '">' +
@@ -115,15 +115,15 @@
   };
 
   P.portfolio = function () {
-    return '<div class="public-page"><header class="public-intro portfolio-intro"><h1>关于 Jade 与项目作品</h1>' +
+    return '<div class="public-page"><header class="public-intro portfolio-intro"><h1>关于 PretextQ 与项目作品</h1>' +
       '<p>我关注跨境电商运营，以及 AI 在选品调研、英文商品内容和售后沟通中的实际用法。我把业务问题写成可以复用的流程，也把能练习的部分做成网站工具。</p>' +
       '<p class="portfolio-availability">欢迎交流跨境电商运营与 AI 应用相关岗位。</p>' +
       '<div class="public-actions"><a class="btn primary" href="' + profileUrl + '">查看 GitHub 主页 ' + icon('arrow', 16) + '</a>' +
       '<a class="btn" href="#/ai">看 AI 工作流</a></div></header>' +
       '<section class="public-section" aria-labelledby="portfolio-work"><div class="public-section-head"><h2 id="portfolio-work">项目作品</h2></div>' +
-      '<article class="portfolio-project"><div class="portfolio-project-copy"><h3>Jade · AI 与跨境电商</h3>' +
+      '<article class="portfolio-project"><div class="portfolio-project-copy"><h3>PretextQ · AI 与跨境电商</h3>' +
         '<p>将分散的跨境电商知识做成一个可检索、可练习的公开站点，让读者从订单场景进入课程，也能直接上手验证一个经营决策。</p>' +
-        '<ul><li><b>内容组织</b> · 9 个模块、27 节课、45 道练习题，配合术语与对比表。</li>' +
+        '<ul><li><b>内容组织</b> · 9 个模块、54 节课、89 道练习题，约七万字正文，配合 104 条术语与 11 组对比表。</li>' +
         '<li><b>交互工具</b> · 实时测算单件净利，或模拟一笔订单的询盘、报价、收款、发货、售后和复盘。</li>' +
         '<li><b>项目交付</b> · GitHub Pages 发布，内容校验随部署运行，学习记录存于本地浏览器并支持备份。</li></ul>' +
         '<div class="public-actions"><a class="btn primary" href="#/lesson/m01l1">体验一节课 ' + icon('arrow', 16) + '</a>' +

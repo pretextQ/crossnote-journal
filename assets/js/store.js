@@ -3,7 +3,7 @@
   var KEY = 'crossborder.cj.v1';
   var DEFAULT = {
     version: 1,
-    profile: { name: 'Jade', goal: '把跨境电商从零学明白' },
+    profile: { name: 'PretextQ', goal: '把跨境电商从零学明白' },
     lessons: {},        // lessonId -> { done: true, at: ts }
     notes: [],          // { id, lessonId, text, createdAt, updatedAt }
     quiz: { attempts: 0, correct: 0, wrong: {} , history: [] },  // wrong: qkey -> {count, lastAt}

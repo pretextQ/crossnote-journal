@@ -3,7 +3,7 @@
   var CJ = global.CJ;
   var ui = CJ.ui, store = CJ.store;
   var esc = ui.esc, icon = ui.icon;
-  var siteTitle = 'Jade · AI 与跨境电商';
+  var siteTitle = 'PretextQ · AI 与跨境电商';
 
   var NAV = [
     { path: '/', label: '首页', icon: 'home' },
@@ -21,9 +21,9 @@
   ];
 
   var CRUMB = {
-    '/': ['Jade', '首页'],
-    '/ai': ['Jade', 'AI 实操分享'],
-    '/portfolio': ['Jade', '作品与关于'],
+    '/': ['PretextQ', '首页'],
+    '/ai': ['PretextQ', 'AI 实操分享'],
+    '/portfolio': ['PretextQ', '作品与关于'],
     '/courses': ['课程与练习', '学习中心'],
     '/glossary': ['课程与练习', '术语词典'],
     '/compare': ['课程与练习', '对比速查'],
@@ -39,7 +39,7 @@
     var root = global.document.getElementById('app');
     root.innerHTML = [
       '<aside class="sidebar" id="sidebar">',
-      '  <a class="brand" href="#/" aria-label="Jade 首页"><span class="brand-mark" aria-hidden="true">J</span><span><span class="brand-name">Jade</span><span class="brand-sub">AI 与跨境电商</span></span></a>',
+      '  <a class="brand" href="#/" aria-label="PretextQ 首页"><span class="brand-mark" aria-hidden="true">P</span><span><span class="brand-name">PretextQ</span><span class="brand-sub">AI 与跨境电商</span></span></a>',
       '  <nav class="nav" id="nav" aria-label="站点导航"></nav>',
       '  <div class="sidebar-foot">学习记录保存在本机</div>',
       '</aside>',
@@ -84,7 +84,7 @@
     var key = navPath(route);
     var c = CRUMB[key] || CRUMB['/'];
     var title = route.pattern === '/ai/:slug' ? CJ.pages.workTitle(route.params.slug) : c[1];
-    global.document.title = key === '/' ? siteTitle : title + ' · Jade';
+    global.document.title = key === '/' ? siteTitle : title + ' · PretextQ';
     global.document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
     var el = global.document.getElementById('crumbs');
     if (el) el.innerHTML = '<b>' + esc(c[0]) + '</b><span>/</span><span>' + esc(c[1]) + '</span>';

@@ -114,8 +114,8 @@
       out.push({ title: work.title, kind: 'AI 实操', desc: work.summary, href: '#/ai/' + work.id,
         text: [work.title, work.category, work.summary, work.scenario, work.input, work.prompt, work.example, 'AI 工作流 提示词'].join(' ') });
     });
-    out.push({ title: '关于 Jade 与项目作品', kind: '作品', desc: '跨境电商网站、项目源码与求职方向', href: '#/portfolio',
-      text: 'Jade 作品 项目 作品集 求职 招聘 GitHub 关于' });
+    out.push({ title: '关于 PretextQ 与项目作品', kind: '作品', desc: '跨境电商网站、项目源码与求职方向', href: '#/portfolio',
+      text: 'PretextQ 作品 项目 作品集 求职 招聘 GitHub 关于' });
     (global.__MODULES || []).forEach(function (m) {
       out.push({ title: m.title, kind: '模块', desc: m.subtitle, href: '#/module/' + m.id, text: [m.title, m.subtitle, m.intro, (m.outcomes || []).join(' ')].join(' ') });
       (m.lessons || []).forEach(function (l) {

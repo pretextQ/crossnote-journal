@@ -85,7 +85,7 @@
     var levels = ['all', '入门', '进阶', '实战'];
     var ov = store.overall();
     var html = '<div class="eyebrow">Learning studio</div><h1 style="margin:8px 0 8px">学习中心</h1>';
-    html += '<p class="lead">课程按「看懂 → 会做 → 算清」的顺序编排。每个模块三节课，每节课十五分钟，读完能马上落到自己的店铺上。</p>';
+    html += '<p class="lead">课程按「看懂 → 会做 → 算清」的顺序编排。每个模块六节课，每节课十五分钟左右，读完能马上落到自己的店铺上。</p>';
     html += '<div class="filters" style="margin-top:22px">';
     levels.forEach(function (lv) {
       var on = lv === level;
