@@ -35,11 +35,13 @@ for (let i = 1; i <= 9; i++) {
 }
 load('assets/js/data/glossary.js');
 load('assets/js/data/compare.js');
+if (!load('assets/js/data/ai-workflows.js')) err('缺少 AI 实操分享文件');
 
 const mods = ctx.window.__MODULES || [];
 const quiz = ctx.window.__QUIZ || [];
 const gloss = ctx.window.__GLOSSARY || [];
 const cmp = ctx.window.__COMPARE || [];
+const workflows = ctx.window.__AI_WORKFLOWS;
 
 if (mods.length !== 9) err(`模块数量应为 9，实际 ${mods.length}`);
 if (gloss.length < 40) warn(`术语只有 ${gloss.length} 条`);
@@ -158,7 +160,26 @@ for (const g of cmp) {
   });
 }
 
-console.log('模块：' + mods.length + '　课时：' + totalLessons + '　题目：' + quiz.length + '　术语：' + gloss.length + '　对比组：' + cmp.length);
+// AI 实操分享
+const workflowIds = new Set();
+if (!Array.isArray(workflows) || workflows.length === 0) err('至少需要一篇 AI 实操分享');
+for (const work of Array.isArray(workflows) ? workflows : []) {
+  if (!work || typeof work !== 'object') { err('[ai] 分享必须是对象'); continue; }
+  const tag = `[ai ${work.id || '?'}]`;
+  if (!STR(work.id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(work.id)) err(`${tag} id 应为小写字母、数字及连字符`);
+  if (workflowIds.has(work.id)) err(`${tag} id 重复`);
+  workflowIds.add(work.id);
+  for (const key of ['title', 'category', 'icon', 'summary', 'scenario', 'input', 'prompt', 'example']) {
+    if (!STR(work[key])) err(`${tag} 缺少字段 ${key}`);
+  }
+  if (!['sage', 'blue', 'clay'].includes(work.tone)) err(`${tag} tone 非法`);
+  for (const key of ['steps', 'checks']) {
+    if (!Array.isArray(work[key]) || !work[key].length || !work[key].every(STR)) err(`${tag} ${key} 应为非空文本列表`);
+  }
+  if (!work.lesson || !seenLesson.has(work.lesson.id) || !STR(work.lesson.title)) err(`${tag} 相关课程缺失或不存在`);
+}
+
+console.log('模块：' + mods.length + '　课时：' + totalLessons + '　题目：' + quiz.length + '　术语：' + gloss.length + '　对比组：' + cmp.length + '　AI 实操：' + workflowIds.size);
 console.log('正文字数（不含标点统计误差）：约 ' + Math.round(totalChars / 1000) + 'k 字符');
 if (warns.length) {
   console.log('\n警告 ' + warns.length + ' 条：');

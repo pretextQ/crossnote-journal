@@ -3,47 +3,52 @@
   var CJ = global.CJ;
   var ui = CJ.ui, store = CJ.store;
   var esc = ui.esc, icon = ui.icon;
+  var siteTitle = 'Jade · AI 与跨境电商';
 
   var NAV = [
-    { path: '/', label: '学习概览', icon: 'home' },
-    { path: '/courses', label: '学习中心', icon: 'grid', badge: 'modules' },
+    { path: '/', label: '首页', icon: 'home' },
+    { path: '/ai', label: 'AI 实操分享', icon: 'spark' },
+    { path: '/portfolio', label: '作品与关于', icon: 'note' },
+    { path: '/courses', label: '学习中心', icon: 'grid', section: '课程与练习' },
     { path: '/glossary', label: '术语词典', icon: 'book' },
     { path: '/compare', label: '对比速查', icon: 'swap' },
     { path: '/practice', label: '练习与复习', icon: 'check' },
-    { path: '/calc', label: '基础计算', icon: 'calc' },
+    { path: '/calc', label: '基础计算', icon: 'calc', section: '工具' },
     { path: '/sim', label: '模拟订单', icon: 'cart' },
+    { path: '/progress', label: '我的学习进度', icon: 'check2', section: '我的记录' },
     { path: '/notes', label: '笔记与回顾', icon: 'note' },
     { path: '/backup', label: '数据与备份', icon: 'data' }
   ];
 
   var CRUMB = {
-    '/': ['Learning Studio', '学习概览'],
-    '/courses': ['Learning Studio', '学习中心'],
-    '/glossary': ['Reference', '术语词典'],
-    '/compare': ['Reference', '对比速查'],
-    '/practice': ['Practice', '练习与复习'],
-    '/calc': ['Tools', '基础计算'],
-    '/sim': ['Tools', '模拟订单'],
-    '/notes': ['Journal', '笔记与回顾'],
-    '/backup': ['Journal', '数据与备份']
+    '/': ['Jade', '首页'],
+    '/ai': ['Jade', 'AI 实操分享'],
+    '/portfolio': ['Jade', '作品与关于'],
+    '/courses': ['课程与练习', '学习中心'],
+    '/glossary': ['课程与练习', '术语词典'],
+    '/compare': ['课程与练习', '对比速查'],
+    '/practice': ['课程与练习', '练习与复习'],
+    '/calc': ['工具', '基础计算'],
+    '/sim': ['工具', '模拟订单'],
+    '/progress': ['我的记录', '学习进度'],
+    '/notes': ['我的记录', '笔记与回顾'],
+    '/backup': ['我的记录', '数据与备份']
   };
 
   function buildShell() {
     var root = global.document.getElementById('app');
-    var st = store.state;
     root.innerHTML = [
       '<aside class="sidebar" id="sidebar">',
-      '  <div class="brand"><div class="brand-mark">J</div><div><div class="brand-name">Jade</div><div class="brand-sub">Cross-border Journal</div></div></div>',
-      '  <div class="who"><div class="who-avatar">J</div><div><div class="who-name">' + esc(st.profile.name) + '</div><div class="who-meta">' + esc(st.profile.goal) + '</div></div></div>',
-      '  <nav class="nav" id="nav"><div class="nav-label">学习与练习</div></nav>',
-      '  <div class="sidebar-foot"><span>静态部署 · 数据存本地</span><span id="foot-ver">v1</span></div>',
+      '  <a class="brand" href="#/" aria-label="Jade 首页"><span class="brand-mark" aria-hidden="true">J</span><span><span class="brand-name">Jade</span><span class="brand-sub">AI 与跨境电商</span></span></a>',
+      '  <nav class="nav" id="nav" aria-label="站点导航"></nav>',
+      '  <div class="sidebar-foot">学习记录保存在本机</div>',
       '</aside>',
       '<div class="drawer-scrim"></div>',
       '<main class="main">',
       '  <header class="topbar">',
-      '    <button class="icon-btn menu-btn" id="menu-btn" aria-label="菜单">' + icon('menu', 20) + '</button>',
+      '    <button class="icon-btn menu-btn" id="menu-btn" aria-label="菜单" aria-controls="sidebar" aria-expanded="false">' + icon('menu', 20) + '</button>',
       '    <div class="crumbs" id="crumbs"></div>',
-      '    <button class="top-search" id="search-btn"><span>' + icon('search', 14) + '</span><span>搜索课程、术语或题目…</span><kbd>Ctrl</kbd><kbd>K</kbd></button>',
+      '    <button class="top-search" id="search-btn" aria-label="搜索站内内容"><span>' + icon('search', 14) + '</span><span>搜索 AI 工作流、课程或工具…</span><kbd>Ctrl</kbd><kbd>K</kbd></button>',
       '    <div class="top-stat" id="top-stat"></div>',
       '  </header>',
       '  <div class="view" id="view"></div>',
@@ -52,44 +57,59 @@
     renderNav();
   }
 
+  function navPath(route) {
+    if (route.pattern === '/lesson/:lid' || route.pattern === '/module/:mid') return '/courses';
+    if (route.pattern === '/ai/:slug') return '/ai';
+    return route.path || '/';
+  }
+
   function renderNav() {
     var nav = global.document.getElementById('nav');
     if (!nav) return;
-    var cur = (CJ.router.current || {}).path || '/';
-    var mods = global.__MODULES || [];
-    var html = '<div class="nav-label">学习与练习</div>';
+    var route = CJ.router.current || {};
+    var cur = navPath(route);
+    var html = '';
     NAV.forEach(function (item) {
-      if (item.path === '/glossary') html += '<div class="nav-label">参考资料</div>';
-      if (item.path === '/practice') html += '<div class="nav-label">练习</div>';
-      if (item.path === '/calc') html += '<div class="nav-label">工具与记录</div>';
-      var active = cur === item.path || (item.path !== '/' && cur.indexOf(item.path) === 0);
-      var badge = '';
-      if (item.badge === 'modules') badge = '<span class="badge">' + mods.length + '</span>';
-      html += '<a class="nav-item' + (active ? ' active' : '') + '" href="#' + item.path + '" data-nav>' +
-        '<span class="ico">' + icon(item.icon, 17) + '</span><span>' + item.label + '</span>' + badge + '</a>';
+      if (item.section) html += '<div class="nav-label">' + item.section + '</div>';
+      var active = cur === item.path;
+      html += '<a class="nav-item' + (active ? ' active' : '') + '" href="#' + item.path + '"' +
+        (active ? ' aria-current="' + (route.path === item.path ? 'page' : 'location') + '"' : '') + '>' +
+        '<span class="ico">' + icon(item.icon, 17) + '</span><span>' + item.label + '</span></a>';
     });
     nav.innerHTML = html;
   }
 
   function renderChrome() {
-    var cur = (CJ.router.current || {}).path || '/';
-    var key = cur;
-    if (key.indexOf('/lesson/') === 0 || key.indexOf('/module/') === 0) key = '/courses';
-    var c = CRUMB[key] || ['Learning Studio', '学习中心'];
+    var route = CJ.router.current || {};
+    var key = navPath(route);
+    var c = CRUMB[key] || CRUMB['/'];
+    var title = route.pattern === '/ai/:slug' ? CJ.pages.workTitle(route.params.slug) : c[1];
+    global.document.title = key === '/' ? siteTitle : title + ' · Jade';
+    global.document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
     var el = global.document.getElementById('crumbs');
     if (el) el.innerHTML = '<b>' + esc(c[0]) + '</b><span>/</span><span>' + esc(c[1]) + '</span>';
-    var ov = store.overall();
     var stat = global.document.getElementById('top-stat');
-    if (stat) stat.innerHTML = '<span class="ring sm" style="--p:' + ov.pct + '"><span>' + ov.pct + '%</span></span>';
+    stat.hidden = key !== '/courses' && key !== '/progress';
+    if (!stat.hidden) {
+      var pct = store.overall().pct;
+      stat.innerHTML = '<a class="ring sm" href="#/progress" aria-label="学习进度 ' + pct + '%"><span>' + pct + '%</span></a>';
+    }
     renderNav();
   }
 
   function bindChrome() {
-    global.document.getElementById('menu-btn').addEventListener('click', function () {
-      global.document.body.classList.toggle('drawer-open');
-    });
-    global.document.querySelector('.drawer-scrim').addEventListener('click', function () {
+    var menu = global.document.getElementById('menu-btn');
+    function closeDrawer() {
       global.document.body.classList.remove('drawer-open');
+      menu.setAttribute('aria-expanded', 'false');
+    }
+    menu.addEventListener('click', function () {
+      var open = global.document.body.classList.toggle('drawer-open');
+      menu.setAttribute('aria-expanded', String(open));
+    });
+    global.document.querySelector('.drawer-scrim').addEventListener('click', closeDrawer);
+    global.document.getElementById('sidebar').addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeDrawer();
     });
     global.document.getElementById('search-btn').addEventListener('click', CJ.pages.openSearch);
     global.document.addEventListener('keydown', function (e) {

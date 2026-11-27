@@ -16,8 +16,8 @@
   }
   function totalLessons() { var n = 0; mods().forEach(function (m) { n += (m.lessons || []).length; }); return n; }
 
-  /* ================= 首页 / 概览 ================= */
-  P.home = function () {
+  /* ================= 学习进度 ================= */
+  P.progress = function () {
     var ov = store.overall();
     var qs = store.quizStats();
     var st = store.state;
@@ -30,15 +30,13 @@
     }).length;
 
     var html = '<section class="hero">';
-    html += '<div class="hero-main"><div class="eyebrow">Your quiet learning space</div>';
-    html += '<h1>跨境电商，<br>从看懂一笔订单开始。</h1>';
-    html += '<p class="lead">九个模块，二十七个课时。不追热点、不承诺收益，只把跨境出口这门生意拆成能看懂、能算清、能动手的部分。</p>';
+    html += '<div class="hero-main"><h1>我的学习进度</h1>';
+    html += '<p class="lead">查看此浏览器里的课时完成情况和练习成绩，接着上次的进度继续学。</p>';
     html += '<div class="hero-actions">';
     if (next) {
       html += '<a class="btn primary" href="#/lesson/' + next.lesson.id + '">' + (ov.done ? '再读一课' : '继续学习') + ' ' + icon('arrow', 15) + '</a>';
     }
     html += '<a class="btn" href="#/courses">浏览全部模块</a>';
-    html += '<a class="btn ghost" href="#/sim">试试模拟订单</a>';
     html += '</div>';
     if (next) html += '<p class="muted" style="margin-top:14px;font-size:12px">下一课：<b>' + esc(next.module.title) + '</b> · ' + esc(next.lesson.title) + '</p>';
     html += '</div>';
@@ -55,18 +53,12 @@
     html += '<div class="stat-row"><span class="stat-lbl">待复习错题</span><span class="stat-num">' + qs.wrong + '</span></div>';
     html += '</div></aside></section>';
 
-    html += '<div class="section-head"><div><h2>从这里开始</h2><div class="hint">按 01 → 09 的顺序读，也可以直接挑一个模块</div></div>' +
+    html += '<div class="section-head"><div><h2>课程进度</h2></div>' +
       '<a class="btn sm" href="#/courses">全部 ' + modules.length + ' 个模块 →</a></div>';
     html += '<div class="modules">';
-    modules.slice(0, 6).forEach(function (m) { html += cardHTML(m); });
+    modules.forEach(function (m) { html += cardHTML(m); });
     html += '</div>';
 
-    html += '<div class="section-head"><div><h2>本周可以做的一件事</h2><div class="hint">不读也能做，做了再看更懂</div></div></div>';
-    html += '<div class="cols-3">';
-    html += '<a class="card" style="padding:18px" href="#/calc"><div class="tag sage">工具</div><h3 style="margin:10px 0 6px">算一遍你的真实毛利</h3><p class="muted" style="font-size:12.5px;margin:0">把售价、采购价、头程、佣金、配送费填进去，看看还剩多少。</p></a>';
-    html += '<a class="card" style="padding:18px" href="#/glossary"><div class="tag blue">参考</div><h3 style="margin:10px 0 6px">先认识 60 个词</h3><p class="muted" style="font-size:12.5px;margin:0">ACOS、FBA、变体、清关…看不懂名词就没法谈生意。</p></a>';
-    html += '<a class="card" style="padding:18px" href="#/sim"><div class="tag clay">演练</div><h3 style="margin:10px 0 6px">走一遍模拟订单</h3><p class="muted" style="font-size:12.5px;margin:0">从询盘到售后，六个节点做选择，看结果怎么变。</p></a>';
-    html += '</div>';
     html += '<p class="muted" style="margin-top:30px;font-size:11.5px">本站为纯静态站点，所有学习记录只保存在你自己的浏览器本地。</p>';
     return html;
   };

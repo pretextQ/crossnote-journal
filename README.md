@@ -1,12 +1,18 @@
-# Jade · 跨境电商学习笔记
+# Jade · AI 与跨境电商
 
-一个**纯静态**的跨境电商自学站：九个模块、二十七节课、四十五道题，从「看懂一笔订单」开始，把跨境出口拆成能看懂、能算清、能动手的部分。
+Jade 的 AI 跨境电商实操分享和项目作品。站点从一笔出口订单讲起，用课程、计算器和模拟订单帮助读者理解业务，再用提示词和练习样例展示 AI 如何参与具体任务。
+
+[查看网站](https://pretextq.github.io/crossnote-journal/) · [AI 实操分享](https://pretextq.github.io/crossnote-journal/#/ai) · [项目作品](https://pretextq.github.io/crossnote-journal/#/portfolio)
 
 没有构建步骤，没有后端，没有外部 CDN，没有 npm 依赖。双击 `index.html` 就能打开，`git push` 到 GitHub Pages 就能上线。
 
-![学习概览](docs/images/home.jpg)
+![网站首页](docs/images/home.jpg)
 
 ## 它包含什么
+
+- **AI 实操分享**包含英文 Listing、竞品评论归类和英文售后回复。每篇提供提示词、练习样例和人工复核清单。
+- **作品与关于**展示项目背景、核心功能、源码和 Jade 的 GitHub 主页。
+- **跨境电商课程**分为九个模块，包含二十七节课和四十五道练习题。
 
 | 模块 | 内容 | 难度 |
 |---|---|---|
@@ -91,6 +97,7 @@ python -m http.server 8080
 │   │   └── data/               # 全部内容数据
 │   │       ├── modules/m01..m09.js
 │   │       ├── quiz/q01..q09.js
+│   │       ├── ai-workflows.js
 │   │       ├── glossary.js
 │   │       └── compare.js
 │   └── favicon.svg
@@ -109,7 +116,7 @@ python -m http.server 8080
 node tools/validate-content.mjs
 ```
 
-它会检查模块数量、课时结构、区块类型、表格行列是否对齐、题库选项与答案下标等。数据结构详见 [docs/CONTENT-SCHEMA.md](docs/CONTENT-SCHEMA.md)。
+脚本会检查模块数量、课时结构、表格列数、题库选项、AI 实操字段和相关课时链接等。数据结构详见[内容规范](docs/CONTENT-SCHEMA.md)。
 
 ## 数据与隐私
 

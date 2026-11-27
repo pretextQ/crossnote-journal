@@ -64,3 +64,13 @@ node tools/validate-content.mjs
 ```
 
 会检查：id 唯一、字段齐全、区块类型合法、表格行列对齐、每模块 3 课时、共 9 模块。
+
+## 6. AI 实操分享（assets/js/data/ai-workflows.js）
+
+给 `window.__AI_WORKFLOWS` 添加一项即可更新分享列表、正文和站内搜索。列表第一篇也会出现在首页推荐区。
+
+- `id` 使用唯一的小写英文、数字和连字符，正文地址为 `#/ai/<id>`。发出链接后保留原 ID。
+- `title`、`category`、`summary` 用于分享卡片。`icon` 使用 `assets/js/ui.js` 中已有的图标名，`tone` 可填 `sage`、`blue` 或 `clay`。
+- `scenario`、`input` 说明任务和已知材料。`steps`、`checks` 分别列出操作步骤和人工复核项。
+- `prompt` 和 `example` 可使用多行纯文本，分别存放可复制的提示词和示例输出。
+- `lesson` 填写相关课时的 `id` 与 `title`。练习素材应使用虚构或已脱敏的数据，注明样例性质。
