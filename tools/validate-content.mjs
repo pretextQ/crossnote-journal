@@ -220,6 +220,7 @@ for (const g of gloss) {
   termSeen.add(g.term);
   if (g.def && g.def.length < 30) warn('[glossary] 释义过短：' + g.term);
   if (!['商品', '平台', '广告', '物流', '结算', '选品', '合规', '客服'].includes(g.tag)) warn('[glossary] tag 未在建议清单内：' + g.term + ' -> ' + g.tag);
+  if (![1, 2, 3].includes(g.level)) err('[glossary] level 必须为 1/2/3：' + g.term);
 }
 
 // 对比表

@@ -123,7 +123,7 @@
       '<section class="public-section" aria-labelledby="portfolio-work"><div class="public-section-head"><h2 id="portfolio-work">项目作品</h2></div>' +
       '<article class="portfolio-project"><div class="portfolio-project-copy"><h3>PretextQ · AI 与跨境电商</h3>' +
         '<p>将分散的跨境电商知识做成一个可检索、可练习的公开站点，让读者从订单场景进入课程，也能直接上手验证一个经营决策。</p>' +
-        '<ul><li><b>内容组织</b> · 9 个模块、54 节课、89 道练习题，约七万字正文，配合 104 条术语与 11 组对比表。</li>' +
+        '<ul><li><b>内容组织</b> · 9 个模块、54 节课、89 道练习题，约七万字正文，配合 103 条分层术语与 11 组对比表。</li>' +
         '<li><b>交互工具</b> · 实时测算单件净利，或模拟一笔订单的询盘、报价、收款、发货、售后和复盘。</li>' +
         '<li><b>项目交付</b> · GitHub Pages 发布，内容校验随部署运行，学习记录存于本地浏览器并支持备份。</li></ul>' +
         '<div class="public-actions"><a class="btn primary" href="#/lesson/m01l1">体验一节课 ' + icon('arrow', 16) + '</a>' +

@@ -10,48 +10,173 @@
   function quizBank() { return global.__QUIZ || []; }
 
   /* ============ 术语词典 ============ */
+  var STAGES = [
+    { n: 1, key: '基础', title: '认识这单生意', en: 'FOUNDATION',
+      desc: '先把名词认全：谁在付钱、货怎么走、钱怎么分。这一层看不懂，后面的讨论都是空的。' },
+    { n: 2, key: '进阶', title: '开始自己做判断', en: 'JUDGEMENT',
+      desc: '开始做决策：选品、定价、投放、库存与合规，每个词背后都是一笔账或一条红线。' },
+    { n: 3, key: '实战', title: '守住不出事', en: 'DEFENCE',
+      desc: '把风险管住：账号绩效、侵权、认证、纠纷与资金安全，这些词平时用不上，出事时最贵。' }
+  ];
+  var TAG_ORDER = ['商品', '平台', '选品', '广告', '物流', '结算', '合规', '客服'];
+
+  function stageOf(n) {
+    for (var i = 0; i < STAGES.length; i++) if (STAGES[i].n === n) return STAGES[i];
+    return STAGES[0];
+  }
+  function groupByTag(list) {
+    var out = {};
+    list.forEach(function (g) {
+      var t = g.tag || '其他';
+      (out[t] = out[t] || []).push(g);
+    });
+    return out;
+  }
+  function orderedTags(map) {
+    var keys = Object.keys(map);
+    keys.sort(function (a, b) {
+      var ia = TAG_ORDER.indexOf(a), ib = TAG_ORDER.indexOf(b);
+      if (ia < 0) ia = 99;
+      if (ib < 0) ib = 99;
+      return ia - ib || a.localeCompare(b, 'zh');
+    });
+    return keys;
+  }
+  function itemHTML(g, showStage) {
+    return '<div class="gitem">' +
+      '<div class="spread"><span class="term">' + esc(g.term) + '</span>' +
+      '<span class="tag">' + esc(showStage ? stageOf(g.level || 1).key : (g.tag || '')) + '</span></div>' +
+      (g.en ? '<div class="en">' + esc(g.en) + '</div>' : '') +
+      '<div class="def">' + esc(g.def) + '</div></div>';
+  }
+
   P.glossary = function (params, query) {
     var all = glossary();
-    var tags = ['全部'].concat(Array.from(new Set(all.map(function (g) { return g.tag; }).filter(Boolean))));
+    var stage = parseInt(query.stage, 10) || 1;
     var activeTag = query.tag || '全部';
     var q = (query.q || '').trim();
+    var counts = { 1: 0, 2: 0, 3: 0 };
+    all.forEach(function (g) { counts[g.level || 1] = (counts[g.level || 1] || 0) + 1; });
+
     var html = '<div class="eyebrow">Reference</div><h1 style="margin:8px 0 8px">术语词典</h1>';
-    html += '<p class="lead">跨境电商绕不开的 ' + all.length + ' 个词。看不懂名词就谈不了生意，先把这张表过一遍。</p>';
-    html += '<div class="gsearch" style="margin-top:20px">';
-    html += '<input class="input" id="gq" placeholder="搜索术语、英文或释义…" value="' + esc(q) + '">';
+    html += '<p class="lead">' + all.length + ' 个词不是一张平铺的清单，而是三层：先认识、再判断、最后防守。按顺序读，比从头背到尾有用得多。</p>';
+
+    html += '<div class="gstage">';
+    STAGES.forEach(function (s) {
+      var on = s.n === stage && !q;
+      html += '<a class="gstage-card' + (on ? ' on' : '') + '" href="#/glossary?stage=' + s.n + '">' +
+        '<div class="gstage-top"><span class="gstage-num">0' + s.n + '</span><span class="gstage-title">' + esc(s.title) + '</span></div>' +
+        '<div class="gstage-meta">' + s.key + '　' + counts[s.n] + ' 个词</div>' +
+        '<div class="gstage-bar"><i style="width:' + Math.round(counts[s.n] / all.length * 100) + '%"></i></div>' +
+        '<p class="gstage-desc">' + esc(s.desc) + '</p></a>';
+    });
+    html += '</div>';
+
+    var scoped = all.filter(function (g) { return (g.level || 1) === stage; });
+    var tagPool = q ? all : scoped;
+    var tagKeys = Array.from(new Set(tagPool.map(function (g) { return g.tag; }).filter(Boolean)));
+    tagKeys.sort(function (a, b) {
+      var ia = TAG_ORDER.indexOf(a), ib = TAG_ORDER.indexOf(b);
+      if (ia < 0) ia = 99;
+      if (ib < 0) ib = 99;
+      return ia - ib;
+    });
+    var tags = ['全部'].concat(tagKeys);
+
+    html += '<div class="gsearch" style="margin-top:18px">';
+    html += '<input class="input" id="gq" placeholder="搜索术语、英文或释义，会跨三层一起找…" value="' + esc(q) + '">';
     html += '<div class="row wrap">';
     tags.forEach(function (t) {
-      html += '<a class="chip' + (t === activeTag ? ' on' : '') + '" href="#/glossary?tag=' + encodeURIComponent(t) + '">' + esc(t) + '</a>';
+      var href = '#/glossary?stage=' + stage + (t === '全部' ? '' : '&tag=' + encodeURIComponent(t));
+      html += '<a class="chip' + (t === activeTag ? ' on' : '') + '" href="' + href + '">' + esc(t) + '</a>';
     });
     html += '</div></div>';
-    html += '<div id="glist" class="glist"></div>';
+
+    html += '<div id="glist"></div>';
     html += '<div class="empty" id="gempty" style="display:none"><div class="big">·</div><p>没有匹配的词条。</p></div>';
+
+    // 上下层导航
+    var prev = stage > 1 ? STAGES[stage - 2] : null;
+    var next = stage < STAGES.length ? STAGES[stage] : null;
+    if (!q) {
+      html += '<div class="gnav">';
+      html += prev ? '<a class="btn sm" href="#/glossary?stage=' + prev.n + '">← 第' + prev.n + '层 · ' + esc(prev.title) + '</a>' : '<span></span>';
+      html += next ? '<a class="btn sm primary" href="#/glossary?stage=' + next.n + '">第' + next.n + '层 · ' + esc(next.title) + ' →</a>' : '<span></span>';
+      html += '</div>';
+    }
     return html;
   };
 
   P.bindGlossary = function (root) {
     var route = CJ.router.current;
+    var stage = parseInt(route.query.stage, 10) || 1;
     var activeTag = route.query.tag || '全部';
     var listEl = root.querySelector('#glist');
     var emptyEl = root.querySelector('#gempty');
     var input = root.querySelector('#gq');
     var all = glossary();
 
+    function matchQuery(g, q) {
+      return !q ||
+        (g.term || '').toLowerCase().indexOf(q) >= 0 ||
+        (g.en || '').toLowerCase().indexOf(q) >= 0 ||
+        (g.def || '').toLowerCase().indexOf(q) >= 0;
+    }
+
     function paint() {
       var q = (input.value || '').trim().toLowerCase();
-      var rows = all.filter(function (g) {
-        var okTag = activeTag === '全部' || g.tag === activeTag;
-        var okQ = !q || (g.term || '').toLowerCase().indexOf(q) >= 0 || (g.en || '').toLowerCase().indexOf(q) >= 0 || (g.def || '').toLowerCase().indexOf(q) >= 0;
-        return okTag && okQ;
-      });
-      listEl.innerHTML = rows.map(function (g) {
-        return '<div class="gitem"><div class="spread"><span class="term">' + esc(g.term) + '</span>' +
-          (g.tag ? '<span class="tag">' + esc(g.tag) + '</span>' : '') + '</div>' +
-          (g.en ? '<div class="en">' + esc(g.en) + '</div>' : '') +
-          '<div class="def">' + esc(g.def) + '</div></div>';
-      }).join('');
-      emptyEl.style.display = rows.length ? 'none' : 'block';
+      var pieces = [];
+      var shown = 0;
+
+      if (q) {
+        // 搜索：跨三层，按层分组
+        var hit = all.filter(function (g) { return matchQuery(g, q); });
+        if (activeTag !== '全部') hit = hit.filter(function (g) { return g.tag === activeTag; });
+        shown = hit.length;
+        if (hit.length) {
+          pieces.push('<p class="gsec-note">匹配 ' + hit.length + ' 条，按层级排列。</p>');
+          STAGES.forEach(function (s) {
+            var inStage = hit.filter(function (g) { return (g.level || 1) === s.n; });
+            if (!inStage.length) return;
+            pieces.push('<section class="gsec"><div class="gsec-head"><h2>第' + s.n + '层 · ' + esc(s.title) + '</h2>' +
+              '<span class="gsec-meta">' + s.key + '　' + inStage.length + ' 条</span></div>' +
+              '<div class="glist">' + inStage.map(function (g) { return itemHTML(g, true); }).join('') + '</div></section>');
+          });
+        }
+      } else {
+        var scoped = all.filter(function (g) { return (g.level || 1) === stage; });
+        if (activeTag !== '全部') scoped = scoped.filter(function (g) { return g.tag === activeTag; });
+        shown = scoped.length;
+        var s = stageOf(stage);
+        pieces.push('<section class="gsec"><div class="gsec-head"><h2>第' + s.n + '层 · ' + esc(s.title) + '</h2>' +
+          '<span class="gsec-meta">' + s.en + '　' + scoped.length + ' 个词</span></div>' +
+          (activeTag === '全部' ? '<p class="gsec-note">' + esc(s.desc) + '</p>' : '') +
+          '</section>');
+        var map = groupByTag(scoped);
+        var keys = orderedTags(map);
+        if (!keys.length) {
+          pieces.push('');
+        } else {
+          keys.forEach(function (t) {
+            pieces.push('<div class="gsub" style="margin-top:16px">' +
+              '<div class="gsub-head" style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px">' +
+              '<span style="font-family:var(--serif);font-size:14px;font-weight:600">' + esc(t) + '</span>' +
+              '<span style="font-size:11px;color:var(--ink-3);letter-spacing:.04em">' + map[t].length + ' 个</span></div>' +
+              '<div class="glist">' + map[t].map(function (g) { return itemHTML(g, false); }).join('') + '</div></div>');
+          });
+        }
+      }
+
+      listEl.innerHTML = pieces.join('');
+      emptyEl.style.display = shown ? 'none' : 'block';
     }
+    var navEl = root.querySelector('.gnav');
+    function syncNav() {
+      if (!navEl) return;
+      navEl.style.display = (input.value || '').trim() ? 'none' : '';
+    }
+    var rawPaint = paint;
+    paint = function () { rawPaint(); syncNav(); };
     paint();
     input.addEventListener('input', paint);
   };
