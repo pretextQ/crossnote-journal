@@ -223,7 +223,8 @@
       }).join('') + '</ul></div>';
     }
     h += '<div class="rail-card" style="background:var(--sage-soft);border-color:rgba(111,129,83,.2)">';
-    h += '<h4 style="color:#4b5a35">读完做一遍</h4><p style="font-size:12.5px;margin:0 0 10px;color:#4b5a35">用 5 道题确认自己真的看懂了。</p>';
+    var qCount = (global.__QUIZ || []).filter(function (q) { return q.moduleId === m.id; }).length;
+    h += '<h4 style="color:#4b5a35">读完做一遍</h4><p style="font-size:12.5px;margin:0 0 10px;color:#4b5a35">用本模块的 ' + qCount + ' 道题确认自己真的看懂了。</p>';
     h += '<a class="btn sm sage" href="#/practice?module=' + m.id + '">去做题</a></div>';
     h += '</aside></div>';
     return h;

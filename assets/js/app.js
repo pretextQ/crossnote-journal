@@ -79,15 +79,34 @@
     nav.innerHTML = html;
   }
 
+  function findLessonMeta(lid) {
+    var mods = global.__MODULES || [];
+    for (var i = 0; i < mods.length; i++) {
+      var ls = mods[i].lessons || [];
+      for (var j = 0; j < ls.length; j++) {
+        if (ls[j].id === lid) return { module: mods[i], lesson: ls[j] };
+      }
+    }
+    return null;
+  }
+
   function renderChrome() {
     var route = CJ.router.current || {};
     var key = navPath(route);
     var c = CRUMB[key] || CRUMB['/'];
     var title = route.pattern === '/ai/:slug' ? CJ.pages.workTitle(route.params.slug) : c[1];
+    var lessonMeta = route.pattern === '/lesson/:lid' ? findLessonMeta(route.params.lid) : null;
+    if (lessonMeta) title = lessonMeta.lesson.title;
     global.document.title = key === '/' ? siteTitle : title + ' · PretextQ';
     global.document.getElementById('menu-btn').setAttribute('aria-expanded', 'false');
     var el = global.document.getElementById('crumbs');
-    if (el) el.innerHTML = '<b>' + esc(c[0]) + '</b><span>/</span><span>' + esc(c[1]) + '</span>';
+    if (el) {
+      if (lessonMeta) {
+        el.innerHTML = '<b>' + esc(lessonMeta.module.title) + '</b><span>/</span><span>' + esc(lessonMeta.lesson.title) + '</span>';
+      } else {
+        el.innerHTML = '<b>' + esc(c[0]) + '</b><span>/</span><span>' + esc(c[1]) + '</span>';
+      }
+    }
     var stat = global.document.getElementById('top-stat');
     stat.hidden = key !== '/courses' && key !== '/progress';
     if (!stat.hidden) {
