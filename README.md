@@ -8,8 +8,6 @@ PretextQ 的 AI 跨境电商实操分享和项目作品。站点从一笔出口�
 
 ![网站首页](docs/images/home.jpg)
 
-首页照片由 Tom Fisk 拍摄，画面为北雅加达港。[照片来源](https://www.pexels.com/photo/aerial-photo-of-cargo-ship-near-intermodal-containers-2231744/) · [Pexels 许可](https://www.pexels.com/license/)
-
 ## 它包含什么
 
 - **AI 实操分享**包含英文 Listing 起草、竞品评论归类、英文售后回复、选品打分和广告周复盘，共五篇。每篇提供提示词、练习样例和人工复核清单。

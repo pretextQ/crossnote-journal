@@ -28,7 +28,7 @@
     root.innerHTML = [
       '<header class="masthead" id="masthead">',
       '  <div class="masthead-inner">',
-      '    <a class="brand" href="#/" aria-label="PretextQ 首页"><span class="brand-mark" aria-hidden="true">P</span><span class="brand-name">PretextQ</span></a>',
+      '    <a class="brand" href="#/" aria-label="PretextQ 首页">PretextQ</a>',
       '    <nav class="primary-nav" id="primary-nav" aria-label="主要导航"></nav>',
       '    <div class="masthead-actions">',
       '      <button class="top-search" id="search-btn" type="button" aria-label="搜索站内内容">' + icon('search', 17) + '<span>搜索</span><kbd>Ctrl K</kbd></button>',

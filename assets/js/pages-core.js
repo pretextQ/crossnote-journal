@@ -54,23 +54,25 @@
 
     html += '<div class="section-head"><div><h2>课程进度</h2></div>' +
       '<a class="btn sm" href="#/courses">全部 ' + modules.length + ' 个模块 →</a></div>';
-    html += moduleList(modules);
+    html += P.moduleList(modules, true);
 
     html += '<p class="muted" style="margin-top:30px;font-size:11.5px">本站为纯静态站点，所有学习记录只保存在你自己的浏览器本地。</p>';
     return html;
   };
 
-  function moduleList(modules) {
+  P.moduleList = function (modules, showProgress) {
     return '<ul class="modules">' + modules.map(function (m) {
       var s = store.moduleStats(m);
+      var progress = showProgress
+        ? '<span class="' + (s.pct === 100 ? 'module-complete' : '') + '">' + (s.pct === 100 ? '已完成' : '已完成 ' + s.done + '/' + s.total) + '</span>'
+        : '';
       return '<li><a class="module-entry" href="#/module/' + m.id + '">' +
         '<span class="module-no" aria-label="模块 ' + esc(m.no) + '">' + esc(m.no) + '</span>' +
         '<span class="module-copy"><strong>' + esc(m.title) + '</strong><span>' + esc(m.subtitle) + '</span></span>' +
-        '<span class="module-meta"><span>' + esc(m.level) + ' · ' + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' +
-        '<span class="' + (s.pct === 100 ? 'module-complete' : '') + '">' + (s.pct === 100 ? '已完成' : '已完成 ' + s.done + '/' + s.total) + '</span></span>' +
+        '<span class="module-meta"><span>' + esc(m.level) + ' · ' + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' + progress + '</span>' +
         icon('arrow', 16) + '</a></li>';
     }).join('') + '</ul>';
-  }
+  };
 
   /* ================= 学习中心 ================= */
   P.courses = function (params, query) {
@@ -89,7 +91,7 @@
     html += '<a class="course-progress" href="#/progress">' + ov.done + '/' + ov.total + ' 课时已完成 ' + icon('arrow', 14) + '</a>';
     html += '</div>';
     var shown = list.filter(function (m) { return level === 'all' || m.level === level; });
-    html += shown.length ? moduleList(shown) : '<div class="empty"><p>这个难度还没有模块。</p></div>';
+    html += shown.length ? P.moduleList(shown, true) : '<div class="empty"><p>这个难度还没有模块。</p></div>';
     return html;
   };
 

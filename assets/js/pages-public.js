@@ -18,32 +18,28 @@
 
   P.home = function () {
     var course = CJ.store.overall();
+    var modules = global.__MODULES || [];
     return '<div class="public-page home-page">' +
-      '<section class="home-hero" aria-labelledby="public-title">' +
-        '<div class="home-hero-copy"><p class="home-byline">PretextQ 的运营笔记</p>' +
-          '<h1 id="public-title">跨境电商<br>实务手册</h1>' +
-          '<p class="home-summary">从一笔出口订单学选品、定价、广告和履约。我也分享用 AI 写文案、读评论、回邮件的方法。</p>' +
-          '<div class="public-actions"><a class="btn primary" href="#/lesson/m01l1">从第一课开始 ' + icon('arrow', 16) + '</a>' +
-          '<a class="public-text-link" href="#/courses">浏览课程目录</a></div>' +
-          '<p class="home-course-count">' + course.modules + ' 个模块 <span aria-hidden="true">·</span> ' + course.total + ' 节课</p></div>' +
-        '<figure class="home-photo">' +
-          '<img src="assets/images/jakarta-port.webp" srcset="assets/images/jakarta-port-small.webp 720w, assets/images/jakarta-port.webp 1440w" ' +
-            'sizes="(max-width: 680px) 92vw, (max-width: 1320px) 55vw, 696px" width="1440" height="900" fetchpriority="high" ' +
-            'alt="一艘集装箱船停靠码头，岸桥跨在船身与堆场之间">' +
-          '<figcaption><span>印度尼西亚 · 北雅加达港</span><a href="https://www.pexels.com/photo/aerial-photo-of-cargo-ship-near-intermodal-containers-2231744/">Tom Fisk / Pexels</a></figcaption>' +
-        '</figure>' +
+      '<section class="home-intro" aria-labelledby="public-title">' +
+        '<h1 id="public-title">跨境电商实务手册</h1>' +
+        '<p class="home-summary">从一笔出口订单学起。课程涵盖选品、上架、广告、定价、物流与售后。</p>' +
+        '<div class="public-actions"><a class="btn primary" href="#/lesson/m01l1">读第一课 ' + icon('arrow', 16) + '</a>' +
+        '<span class="home-course-count">' + course.modules + ' 个模块 <span aria-hidden="true">·</span> ' + course.total + ' 节课</span></div>' +
       '</section>' +
       '<div class="home-index">' +
-        '<section aria-labelledby="home-workflows"><div class="public-section-head"><h2 id="home-workflows">AI 实操分享</h2>' +
-          '<a class="public-text-link" href="#/ai">全部 ' + workflows.length + ' 篇 ' + icon('arrow', 15) + '</a></div>' +
-          workflowList(workflows.slice(0, 3), 'h3') + '</section>' +
-        '<section aria-labelledby="home-tools"><div class="public-section-head"><h2 id="home-tools">速查与工具</h2></div>' +
+        '<section class="home-courses" aria-labelledby="home-courses"><div class="public-section-head"><h2 id="home-courses">课程目录</h2>' +
+          '<a class="public-text-link" href="#/courses">查看完整目录 ' + icon('arrow', 15) + '</a></div>' +
+          P.moduleList(modules.slice(0, 3)) + '</section>' +
+        '<section class="home-tools" aria-labelledby="home-tools"><div class="public-section-head"><h2 id="home-tools">速查与工具</h2></div>' +
           '<ul class="resource-list">' +
             resourceLink('/glossary', '术语词典', '查广告、物流、结算等业务术语') +
             resourceLink('/compare', '对比速查', '并排看平台、物流和广告方案') +
             resourceLink('/calc', '利润与定价计算', '测算净利与盈亏平衡价') +
             resourceLink('/sim', '模拟订单', '练习从询盘到售后的六个决策') +
           '</ul></section>' +
+        '<section class="home-workflows" aria-labelledby="home-workflows"><div class="public-section-head"><h2 id="home-workflows">AI 实操分享</h2>' +
+          '<a class="public-text-link" href="#/ai">全部 ' + workflows.length + ' 篇 ' + icon('arrow', 15) + '</a></div>' +
+          workflowList(workflows.slice(0, 3), 'h3') + '</section>' +
       '</div>' +
     '</div>';
   };

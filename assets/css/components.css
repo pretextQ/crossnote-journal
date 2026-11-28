@@ -25,10 +25,10 @@
 .lesson-entry{grid-template-columns:30px minmax(0,1fr) auto}
 .module-entry:hover,.lesson-entry:hover{background:var(--paper-2)}
 .module-entry > svg,.lesson-entry > svg,.module-entry:hover strong,.lesson-entry:hover strong{color:var(--accent)}
-.module-no{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.module-no{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .module-copy{min-width:0}
 .module-copy strong,.module-copy span,.module-meta span{display:block}
-.module-copy strong{font-family:var(--serif);font-size:20px;line-height:1.45}
+.module-copy strong{font-size:18px;line-height:1.45}
 .module-copy span{margin-top:4px;font-size:13px;color:var(--ink-2)}
 .module-meta{font-size:12px;color:var(--ink-3);line-height:1.6}
 .module-meta span + span{margin-top:4px}
@@ -89,18 +89,18 @@
 .gsearch{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .input{border:1px solid var(--line-2);background:var(--card);border-radius:var(--r-s);padding:8px 14px;font-size:13px;color:var(--ink);
   outline:none;min-width:220px;font-family:inherit}
-.input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--clay-soft)}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--line)}
 .input.sq{border-radius:var(--r-s)}
 textarea.input{border-radius:var(--r-m);min-height:90px;resize:vertical;line-height:1.7;width:100%}
 select.input{border-radius:var(--r-s);min-width:130px}
 .glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));column-gap:24px}
 .gitem{border-bottom:1px solid var(--line);padding:13px 2px}
-.gitem .term{font-family:var(--serif);font-size:17px;font-weight:700}
+.gitem .term{font-size:16px;font-weight:700}
 .gitem .en{font-size:11px;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase}
 .gitem .def{font-size:12.5px;color:var(--ink-2);margin-top:7px;line-height:1.7}
 .alpha{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
 .alpha button{width:24px;height:24px;border-radius:4px;border:1px solid var(--line);background:var(--card);font-size:11px;cursor:pointer;color:var(--ink-2)}
-.alpha button:hover{background:var(--sage-soft);color:#3f4c2d;border-color:rgba(111,129,83,.3)}
+.alpha button:hover{background:var(--paper-2);color:var(--ink);border-color:var(--line-2)}
 
 /* ===== glossary 分层 ===== */
 .gstage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:23px 0 6px}
@@ -128,7 +128,7 @@ select.input{border-radius:var(--r-s);min-width:130px}
 .ctable th{background:var(--paper-2);text-align:left;padding:10px 12px;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line)}
 .ctable td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
 .ctable tr:last-child td{border-bottom:0}
-.ctable tr:hover td{background:rgba(111,129,83,.04)}
+.ctable tr:hover td{background:var(--paper-2)}
 
 /* ===== quiz ===== */
 .quiz-wrap{max-width:760px}
@@ -192,13 +192,13 @@ select.input{border-radius:var(--r-s);min-width:130px}
 .kv-list > div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
 .kv-list > div:last-child{border:0}
 .dropzone{border:1.5px dashed var(--line-2);border-radius:var(--r-m);padding:26px;text-align:center;color:var(--ink-3);font-size:13px;
-  cursor:pointer;transition:all .16s;background:rgba(255,254,251,.5)}
-.dropzone:hover,.dropzone.over{border-color:var(--sage);background:var(--sage-soft);color:#3f4c2d}
+  cursor:pointer;transition:all .16s;background:var(--paper)}
+.dropzone:hover,.dropzone.over{border-color:var(--ink-2);background:var(--paper-2);color:var(--ink)}
 
 /* ===== search modal ===== */
 .search-box{width:100%;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font-size:17px;font-family:var(--serif);outline:none;background:transparent;color:var(--ink)}
 .sr{display:block;padding:9px 10px;border-radius:var(--r-s);color:var(--ink-2);font-size:13px;cursor:pointer}
-.sr:hover,.sr.on{background:var(--sage-soft);color:#3f4c2d}
+.sr:hover,.sr.on{background:var(--paper-2);color:var(--ink)}
 .sr .t{font-weight:600;color:inherit}
 .sr .d{font-size:11.5px;color:var(--ink-3)}
 
