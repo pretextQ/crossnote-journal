@@ -245,7 +245,7 @@
     quizBank().forEach(function (q, i) {
       out.push({ title: q.q.slice(0, 40) + '…', kind: '题目', desc: q.explain || '', href: '#/practice?module=' + (q.moduleId || ''), text: [q.q, (q.options || []).join(' '), q.explain || ''].join(' ') });
     });
-    [['/calc', '基础计算器', '净利率与定价测算'], ['/sim', '模拟订单', '六步走完一笔跨境订单'], ['/practice', '练习与复习', '刷题与错题本'], ['/progress', '我的学习进度', '本机课时完成情况'], ['/notes', '笔记与回顾', '我的笔记'], ['/backup', '数据与备份', '导出与导入']].forEach(function (x) {
+    [['/calc', '基础计算器', '净利率与定价测算'], ['/sim', '模拟订单', '六步走完一笔跨境订单'], ['/practice', '练习与复习', '刷题与错题本'], ['/practice?mode=interview', '跨境电商运营面试实练', '成本核算、广告搜索词复盘与口述追问'], ['/progress', '我的学习进度', '本机课时完成情况'], ['/notes', '笔记与回顾', '我的笔记'], ['/backup', '数据与备份', '导出与导入']].forEach(function (x) {
       out.push({ title: x[1], kind: '工具', desc: x[2], href: '#' + x[0], text: x.join(' ') });
     });
     return out;

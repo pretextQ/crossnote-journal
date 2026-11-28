@@ -99,6 +99,7 @@
       : null;
     if (lessonMeta) title = lessonMeta.lesson.title;
     if (moduleMeta) title = moduleMeta.title;
+    if (key === '/practice' && route.query.mode === 'interview') title = '跨境电商运营面试实练';
     global.document.title = key === '/' ? siteTitle : title + ' · PretextQ';
     global.document.getElementById('app').classList.toggle('is-public', key === '/');
     var el = global.document.getElementById('crumbs');

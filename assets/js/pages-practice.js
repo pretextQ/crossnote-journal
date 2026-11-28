@@ -18,8 +18,9 @@
   }
 
   P.practice = function (params, query) {
-    var stats = store.quizStats();
     var mode = query.mode || '';
+    if (mode === 'interview') return P.interview();
+    var stats = store.quizStats();
     var moduleId = query.module || '';
     var total = bank().length;
 
@@ -34,6 +35,7 @@
 
     var h = '<h1>练习与复习</h1>';
     h += '<p class="lead">先做题发现盲点，再回课程补。错题会自动进错题本，答对一次才算过关。</p>';
+    h += '<a class="btn" href="#/practice?mode=interview">开始面试实练 ' + icon('arrow', 15) + '</a>';
     h += '<div class="cols-3" style="margin-top:22px">';
     h += '<div class="card" style="padding:18px"><div class="tag sage">题库</div><h3 style="margin:10px 0 6px">' + total + ' 道题</h3>' +
       '<p class="muted" style="font-size:12.5px;margin:0 0 14px">覆盖九个模块，每题都有解析。</p>' +

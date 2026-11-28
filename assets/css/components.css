@@ -151,6 +151,27 @@ select.input{border-radius:var(--r-s);min-width:130px}
 .quiz-progress{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:12px;color:var(--ink-3)}
 .quiz-progress .bar{flex:1}
 
+/* ===== interview practice ===== */
+.interview{max-width:820px}
+.interview h1{margin-top:12px}
+.interview h2{font-size:22px}
+.interview h3{font-size:16px}
+.interview p{color:var(--ink-2)}
+.interview-link{color:var(--ink);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.interview-links{display:flex;flex-wrap:wrap;gap:6px 18px}
+.interview-section{margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.interview-section .compare-table{margin-block:16px}
+.interview .ctable caption{text-align:left;font-weight:600;margin-bottom:6px}
+.interview .ctable th[scope="row"]{background:transparent;color:var(--ink);font-size:inherit;letter-spacing:normal;text-transform:none}
+.interview .interview-cost .ctable{min-width:0}
+.interview ol,.interview ul{padding-inline-start:1.5em}
+.interview li + li{margin-top:6px}
+.interview-answer{padding:11px 14px;margin-top:12px;border:1px solid var(--line);border-radius:var(--r-s);overflow-wrap:anywhere}
+.interview-answer summary{cursor:pointer;font-weight:600}
+.interview-answer[open] summary{padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.interview-questions > li{margin-bottom:20px}
+.interview-questions > li > p{margin-block:5px 0}
+
 /* ===== calculator ===== */
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .field{margin-bottom:13px}
