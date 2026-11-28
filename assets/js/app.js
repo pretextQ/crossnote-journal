@@ -3,12 +3,10 @@
   var CJ = global.CJ;
   var ui = CJ.ui, store = CJ.store;
   var esc = ui.esc, icon = ui.icon;
-  var siteTitle = 'PretextQ · AI 与跨境电商';
+  var siteTitle = 'PretextQ · 跨境电商实务手册';
 
   var NAV = [
     { path: '/', label: '首页', icon: 'home' },
-    { path: '/ai', label: 'AI 实操分享', icon: 'book' },
-    { path: '/portfolio', label: '作品与关于', icon: 'note' },
     { path: '/courses', label: '学习中心', icon: 'grid', section: '课程与练习' },
     { path: '/glossary', label: '术语词典', icon: 'book' },
     { path: '/compare', label: '对比速查', icon: 'swap' },
@@ -20,8 +18,7 @@
     { path: '/backup', label: '数据与备份', icon: 'data' }
   ];
 
-  var primaryPaths = ['/', '/courses', '/ai', '/portfolio'];
-  var publicPaths = ['/', '/ai', '/portfolio'];
+  var primaryPaths = ['/', '/courses'];
 
   function buildShell() {
     var root = global.document.getElementById('app');
@@ -53,7 +50,6 @@
 
   function navPath(route) {
     if (route.pattern === '/lesson/:lid' || route.pattern === '/module/:mid') return '/courses';
-    if (route.pattern === '/ai/:slug') return '/ai';
     return route.path || '/';
   }
 
@@ -97,7 +93,6 @@
     var key = navPath(route);
     var item = NAV.find(function (entry) { return entry.path === key; });
     var title = item ? item.label : '页面不存在';
-    if (route.pattern === '/ai/:slug') title = CJ.pages.workTitle(route.params.slug);
     var lessonMeta = route.pattern === '/lesson/:lid' ? findLessonMeta(route.params.lid) : null;
     var moduleMeta = route.pattern === '/module/:mid'
       ? (global.__MODULES || []).find(function (m) { return m.id === route.params.mid; })
@@ -105,7 +100,7 @@
     if (lessonMeta) title = lessonMeta.lesson.title;
     if (moduleMeta) title = moduleMeta.title;
     global.document.title = key === '/' ? siteTitle : title + ' · PretextQ';
-    global.document.getElementById('app').classList.toggle('is-public', publicPaths.indexOf(key) !== -1);
+    global.document.getElementById('app').classList.toggle('is-public', key === '/');
     var el = global.document.getElementById('crumbs');
     var separator = '<span aria-hidden="true">/</span>';
     if (lessonMeta || moduleMeta) {

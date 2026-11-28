@@ -200,7 +200,7 @@
 
   /* ============ 全局搜索 ============ */
   P.openSearch = function () {
-    var body = '<input class="search-box" id="q" aria-label="搜索站内内容" placeholder="搜 AI 工作流、课程、术语或工具…" autocomplete="off">' +
+    var body = '<input class="search-box" id="q" aria-label="搜索站内内容" placeholder="搜课程、术语、练习或工具…" autocomplete="off">' +
       '<div id="results" style="margin-top:12px;max-height:52vh;overflow:auto"></div>';
     var box = ui.modal({ title: '搜索', body: body });
     var input = box.querySelector('#q');
@@ -211,7 +211,7 @@
     function paint() {
       var q = input.value.trim().toLowerCase();
       if (!q) {
-        resultsEl.innerHTML = '<p class="muted" style="font-size:12px">试试「提示词」「选品」「ACOS」「毛利」…　按 Esc 关闭</p>';
+        resultsEl.innerHTML = '<p class="muted" style="font-size:12px">试试「选品」「ACOS」「毛利」…　按 Esc 关闭</p>';
         return;
       }
       var hits = idx.filter(function (it) { return (it.text || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
@@ -230,12 +230,6 @@
 
   function buildIndex() {
     var out = [];
-    (global.__AI_WORKFLOWS || []).forEach(function (work) {
-      out.push({ title: work.title, kind: 'AI 实操', desc: work.summary, href: '#/ai/' + work.id,
-        text: [work.title, work.category, work.summary, work.scenario, work.input, work.prompt, work.example, 'AI 工作流 提示词'].join(' ') });
-    });
-    out.push({ title: '关于 PretextQ 与项目作品', kind: '作品', desc: '跨境电商网站、项目源码与求职方向', href: '#/portfolio',
-      text: 'PretextQ 作品 项目 作品集 求职 招聘 GitHub 关于' });
     (global.__MODULES || []).forEach(function (m) {
       out.push({ title: m.title, kind: '模块', desc: m.subtitle, href: '#/module/' + m.id, text: [m.title, m.subtitle, m.intro, (m.outcomes || []).join(' ')].join(' ') });
       (m.lessons || []).forEach(function (l) {

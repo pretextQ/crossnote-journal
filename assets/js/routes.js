@@ -12,9 +12,6 @@
   P.registerAll = function () {
     var r = CJ.router;
     r.add('/', page(P.home));
-    r.add('/ai', page(P.ai));
-    r.add('/ai/:slug', page(P.work, P.bindWork));
-    r.add('/portfolio', page(P.portfolio));
     r.add('/progress', page(P.progress));
     r.add('/courses', page(P.courses));
     r.add('/module/:mid', page(P.module));

@@ -42,13 +42,11 @@ for (let i = 1; i <= 9; i++) {
 }
 load('assets/js/data/glossary.js');
 load('assets/js/data/compare.js');
-if (!load('assets/js/data/ai-workflows.js')) err('缺少 AI 实操分享文件');
 
 const mods = ctx.window.__MODULES || [];
 const quiz = ctx.window.__QUIZ || [];
 const gloss = ctx.window.__GLOSSARY || [];
 const cmp = ctx.window.__COMPARE || [];
-const workflows = ctx.window.__AI_WORKFLOWS;
 
 if (!ONLY && mods.length !== 9) err('模块数量应为 9，实际 ' + mods.length);
 if (gloss.length < 80) warn('术语只有 ' + gloss.length + ' 条');
@@ -66,11 +64,9 @@ const STR = (v) => typeof v === 'string' && v.trim().length > 0;
 
 // 全局课时登记表：--module 过滤时仍用它校验跨模块引用
 const ALL_LESSON_IDS = new Set();
-const ALL_LESSON_TITLES = new Map();
 for (const m of mods) {
   for (const l of (m.lessons || [])) {
     ALL_LESSON_IDS.add(l.id);
-    ALL_LESSON_TITLES.set(l.id, l.title);
   }
 }
 const HAS_CJK = /[\u4e00-\u9fa5]/;
@@ -240,34 +236,11 @@ for (const g of cmp) {
   });
 }
 
-// AI 实操分享
-const workflowIds = new Set();
-if (!Array.isArray(workflows) || workflows.length === 0) err('至少需要一篇 AI 实操分享');
-for (const work of Array.isArray(workflows) ? workflows : []) {
-  if (!work || typeof work !== 'object') { err('[ai] 分享必须是对象'); continue; }
-  const tag = '[ai ' + (work.id || '?') + ']';
-  if (!STR(work.id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(work.id)) err(tag + ' id 应为小写字母、数字及连字符');
-  if (workflowIds.has(work.id)) err(tag + ' id 重复');
-  workflowIds.add(work.id);
-  for (const key of ['title', 'category', 'icon', 'summary', 'scenario', 'input', 'prompt', 'example']) {
-    if (!STR(work[key])) err(tag + ' 缺少字段 ' + key);
-  }
-  if (!['sage', 'blue', 'clay'].includes(work.tone)) err(tag + ' tone 非法');
-  for (const key of ['steps', 'checks']) {
-    if (!Array.isArray(work[key]) || !work[key].length || !work[key].every(STR)) err(tag + ' ' + key + ' 应为非空文本列表');
-  }
-  if (!work.lesson || !ALL_LESSON_IDS.has(work.lesson.id) || !STR(work.lesson.title)) err(tag + ' 相关课程缺失或不存在');
-  else {
-    const actual = ALL_LESSON_TITLES.get(work.lesson.id);
-    if (actual && actual !== work.lesson.title) err(tag + ' 相关课时标题与 ' + work.lesson.id + ' 不一致：' + work.lesson.title + ' ≠ ' + actual);
-  }
-}
-
 const inScope = (x) => !ONLY || !x.scope || x.scope === ONLY;
 const shownErrors = errors.filter(inScope);
 const shownWarns = warns.filter(inScope);
 
-console.log('模块：' + mods.length + '　课时：' + totalLessons + '　题目：' + totalQuestions + '　术语：' + gloss.length + '　对比组：' + cmp.length + '　AI 实操：' + workflowIds.size);
+console.log('模块：' + mods.length + '　课时：' + totalLessons + '　题目：' + totalQuestions + '　术语：' + gloss.length + '　对比组：' + cmp.length);
 console.log('正文字数（不含标点统计误差）：约 ' + Math.round(totalChars / 1000) + 'k 字符');
 if (ONLY) console.log('过滤模式：仅报告 ' + ONLY + ' 的问题');
 if (shownWarns.length) {

@@ -16,105 +16,42 @@
   line-height: 1.75;
   text-wrap: pretty;
 }
-.public-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 24px; }
-.public-page .btn { min-height: 43px; }
-.home-intro .public-actions { margin-top: 19px; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 19px; }
+.home-actions .btn { min-height: 43px; }
 .home-course-count { color: var(--ink-3); font-size: 13px; }
 .home-course-count span { margin-inline: 3px; }
 
 .home-index {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(230px, .41fr);
-  grid-template-areas: "courses tools" "workflows tools";
-  column-gap: clamp(30px, 5vw, 72px);
-  row-gap: 35px;
+  gap: clamp(30px, 5vw, 72px);
   align-items: start;
   margin-top: 29px;
 }
-.home-courses { grid-area: courses; }
-.home-tools { grid-area: tools; }
-.home-workflows { grid-area: workflows; }
-.home-page .public-section-head { margin-bottom: 10px; }
-.home-page .public-section-head h2 { font-size: 21px; }
-.public-section { margin-top: 38px; }
-.public-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 12px; }
-.public-section-head h2 { font-size: clamp(22px, 2.3vw, 31px); }
-.public-text-link { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; font-weight: 600; }
-.public-text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.home-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
+.home-section-head h2 { font-size: 21px; }
+.home-section-link { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 13px; font-weight: 600; }
+.home-section-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-.workflow-list, .resource-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--line-2); }
-.workflow-entry, .resource-entry {
+.resource-list { padding: 0; margin: 0; list-style: none; border-top: 1px solid var(--line-2); }
+.resource-entry {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px 16px;
-  padding: 15px 3px;
+  padding: 11px 3px;
   border-bottom: 1px solid var(--line);
 }
-.workflow-entry { grid-template-columns: minmax(65px, 88px) minmax(0, 1fr) auto; }
-.workflow-entry h2, .workflow-entry h3 { font-family: var(--sans); font-size: 16px; font-weight: 650; line-height: 1.5; }
-.workflow-entry p { color: var(--ink-2); font-size: 13px; line-height: 1.65; margin: 4px 0 0; }
-.entry-category { color: var(--ink-3); font-size: 12px; }
-.workflow-entry > svg, .resource-entry > svg { color: var(--ink-3); }
-.workflow-entry:hover, .resource-entry:hover { background: var(--paper-2); }
-.workflow-entry:hover h2, .workflow-entry:hover h3, .resource-entry:hover b { color: var(--accent); }
-.resource-entry { grid-template-columns: minmax(0, 1fr) auto; padding-block: 11px; }
+.resource-entry > svg { color: var(--ink-3); }
+.resource-entry:hover { background: var(--paper-2); }
+.resource-entry:hover b { color: var(--accent); }
 .resource-entry b { display: block; font-size: 14px; }
 .resource-entry span span { display: block; color: var(--ink-2); font-size: 12px; }
 
-.workflow-page, .work-article { max-width: 880px; margin-inline: auto; }
-.public-intro { max-width: 740px; margin-bottom: 29px; padding-top: clamp(37px, 5vw, 70px); }
-.public-intro h1 { font-size: clamp(34px, 4.5vw, 59px); }
-.public-intro p { max-width: 43em; margin: 13px 0 0; color: var(--ink-2); font-size: 16px; line-height: 1.85; }
-.workflow-page .workflow-entry { padding-block: 21px; }
-.workflow-page .workflow-entry h2 { font-size: clamp(17px, 2vw, 21px); }
-
-.work-article { padding-top: clamp(30px, 4vw, 57px); }
-.work-article .public-intro { margin: 0 0 24px; padding-top: 22px; }
-.work-article .public-intro h1 { font-size: clamp(30px, 4.1vw, 51px); text-wrap: balance; }
-.work-article .public-intro .entry-category { margin: 0 0 6px; color: var(--ink-3); font-size: 13px; }
-.work-section { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 26px; }
-.work-section h2 { font-size: 22px; }
-.work-section > p, .work-checks { margin: 8px 0 0; color: var(--ink-2); line-height: 1.85; }
-.work-checks { padding-left: 1.6em; }
-.work-checks li + li { margin-top: 5px; }
-.work-block {
-  margin: 8px 0 0;
-  padding: 14px 17px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  background: var(--paper-2);
-  border-left: 2px solid var(--accent);
-  font: inherit;
-  line-height: 1.8;
-}
-.work-output { background: var(--card); border-left-color: var(--line-2); }
-.work-copy-status { color: var(--sage); font-size: 12px; }
-.work-copy-status:not(:empty) { margin-top: 8px; }
-.work-related { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; margin-top: 24px; padding-top: 13px; border-top: 1px solid var(--line); }
-.work-related > span { color: var(--ink-3); font-size: 12px; }
-
-.portfolio-intro .portfolio-availability { color: var(--accent); font-weight: 600; }
-.portfolio-project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 55px); padding-block: 22px; border-block: 1px solid var(--line); }
-.portfolio-project h3 { font-size: 24px; }
-.portfolio-project p, .portfolio-project ul { color: var(--ink-2); margin: 9px 0 0; }
-.portfolio-project ul { padding-left: 1.3em; }
-.portfolio-project li + li { margin-top: 4px; }
-.portfolio-image { display: block; border: 1px solid var(--line-2); }
-.portfolio-image img { display: block; width: 100%; height: auto; }
-
 @media (max-width: 800px) {
-  .home-index {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "courses" "tools" "workflows";
-    gap: 25px;
-    margin-top: 23px;
-  }
+  .home-index { grid-template-columns: minmax(0, 1fr); gap: 25px; margin-top: 23px; }
 }
 @media (max-width: 690px) {
-  .portfolio-project { grid-template-columns: minmax(0, 1fr); }
   .home-intro { padding-bottom: 24px; }
   .home-summary { font-size: 15px; }
-  .workflow-entry { grid-template-columns: minmax(0, 1fr) auto; row-gap: 3px; padding-block: 12px; }
-  .workflow-entry .entry-category { grid-column: 1/-1; }
-  .workflow-page .workflow-entry { padding-block: 15px; }
 }
