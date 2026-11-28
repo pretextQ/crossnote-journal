@@ -45,20 +45,20 @@
     var found = resolve(loc.path);
     if (!viewEl) viewEl = global.document.getElementById('view');
     if (!found) {
-      viewEl.innerHTML = '<div class="empty"><div class="big">404</div><p>这个页面不存在，回<a href="#/">首页</a>或<a href="#/courses">学习中心</a>看看。</p></div>';
-      return;
-    }
-    current = { path: loc.path, query: loc.query, params: found.params, meta: found.route.meta, pattern: found.route.pattern };
-    viewEl.innerHTML = '';
-    var out = found.route.handler(found.params, loc.query);
-    if (typeof out === 'string') viewEl.innerHTML = out;
-    else if (out && out.nodeType === 1) viewEl.appendChild(out);
-    else if (out && typeof out === 'object' && typeof out.html === 'string') {
-      viewEl.innerHTML = out.html;
-      if (typeof out.bind === 'function') out.bind(viewEl);
+      current = { path: loc.path, query: loc.query, params: {}, meta: {}, pattern: null };
+      viewEl.innerHTML = '<div class="empty"><h1>页面不存在</h1><p><a class="btn" href="#/">返回首页</a> <a class="btn" href="#/courses">浏览课程</a></p></div>';
+    } else {
+      current = { path: loc.path, query: loc.query, params: found.params, meta: found.route.meta, pattern: found.route.pattern };
+      viewEl.innerHTML = '';
+      var out = found.route.handler(found.params, loc.query);
+      if (typeof out === 'string') viewEl.innerHTML = out;
+      else if (out && out.nodeType === 1) viewEl.appendChild(out);
+      else if (out && typeof out === 'object' && typeof out.html === 'string') {
+        viewEl.innerHTML = out.html;
+        if (typeof out.bind === 'function') out.bind(viewEl);
+      }
     }
     global.scrollTo(0, 0);
-    global.document.body.classList.remove('drawer-open');
     if (global.CJ && global.CJ.onRoute) global.CJ.onRoute(current);
   }
 

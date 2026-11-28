@@ -7,50 +7,56 @@
   var projectUrl = 'https://github.com/pretextQ/crossnote-journal';
   var profileUrl = 'https://github.com/pretextQ';
 
-  function workflowCards(heading) {
-    return '<div class="workflow-grid">' + workflows.map(function (work) {
-      return '<a class="work-card ' + esc(work.tone) + '" href="#/ai/' + esc(work.id) + '">' +
-        '<div class="work-card-meta"><span class="work-card-icon">' + icon(work.icon, 20) + '</span><span>' + esc(work.category) + '</span></div>' +
-        '<' + heading + ' class="work-card-title">' + esc(work.title) + '</' + heading + '><p>' + esc(work.summary) + '</p>' +
-        '<span class="work-card-link">看步骤与提示词 ' + icon('arrow', 16) + '</span></a>';
-    }).join('') + '</div>';
+  function workflowList(items, heading) {
+    return '<ul class="workflow-list">' + items.map(function (work) {
+      return '<li><a class="workflow-entry" href="#/ai/' + esc(work.id) + '">' +
+        '<span class="entry-category">' + esc(work.category) + '</span>' +
+        '<div><' + heading + '>' + esc(work.title) + '</' + heading + '><p>' + esc(work.summary) + '</p></div>' +
+        icon('arrow', 17) + '</a></li>';
+    }).join('') + '</ul>';
   }
 
   P.home = function () {
-    var featured = workflows[0];
-    return '<div class="public-page">' +
-      '<section class="public-hero" aria-labelledby="public-title">' +
-        '<div class="public-hero-copy"><h1 id="public-title">把 AI 用在<span>跨境电商的具体工作里</span></h1>' +
-          '<p>我是 PretextQ。我把选品、商品文案和售后里的具体任务拆成可复用的 AI 工作流，分享提示词、练习样例和人工复核方法。</p>' +
-          '<div class="public-actions"><a class="btn primary" href="#/ai">看 AI 实操 ' + icon('arrow', 17) + '</a>' +
-          '<a class="btn" href="#/portfolio">查看项目作品</a></div></div>' +
-        '<a class="feature-work" href="#/ai/' + esc(featured.id) + '">' +
-          '<span class="feature-label">' + icon('spark', 17) + ' ' + esc(featured.category) + '示例</span>' +
-          '<h2>' + esc(featured.title) + '</h2>' +
-          '<ol class="feature-flow"><li>整理输入</li><li>用 AI 起草</li><li>人工复核</li></ol>' +
-          '<span class="feature-link">阅读完整示例 ' + icon('arrow', 17) + '</span></a>' +
+    var course = CJ.store.overall();
+    return '<div class="public-page home-page">' +
+      '<section class="home-hero" aria-labelledby="public-title">' +
+        '<div class="home-hero-copy"><p class="home-byline">PretextQ 的运营笔记</p>' +
+          '<h1 id="public-title">跨境电商<br>实务手册</h1>' +
+          '<p class="home-summary">从一笔出口订单学选品、定价、广告和履约。我也分享用 AI 写文案、读评论、回邮件的方法。</p>' +
+          '<div class="public-actions"><a class="btn primary" href="#/lesson/m01l1">从第一课开始 ' + icon('arrow', 16) + '</a>' +
+          '<a class="public-text-link" href="#/courses">浏览课程目录</a></div>' +
+          '<p class="home-course-count">' + course.modules + ' 个模块 <span aria-hidden="true">·</span> ' + course.total + ' 节课</p></div>' +
+        '<figure class="home-photo">' +
+          '<img src="assets/images/jakarta-port.webp" srcset="assets/images/jakarta-port-small.webp 720w, assets/images/jakarta-port.webp 1440w" ' +
+            'sizes="(max-width: 680px) 92vw, (max-width: 1320px) 55vw, 696px" width="1440" height="900" fetchpriority="high" ' +
+            'alt="一艘集装箱船停靠码头，岸桥跨在船身与堆场之间">' +
+          '<figcaption><span>印度尼西亚 · 北雅加达港</span><a href="https://www.pexels.com/photo/aerial-photo-of-cargo-ship-near-intermodal-containers-2231744/">Tom Fisk / Pexels</a></figcaption>' +
+        '</figure>' +
       '</section>' +
-      '<section class="public-section" aria-labelledby="home-workflows"><div class="public-section-head"><h2 id="home-workflows">AI 实操分享</h2>' +
-        '<a class="public-text-link" href="#/ai">全部分享 ' + icon('arrow', 16) + '</a></div>' + workflowCards('h3') + '</section>' +
-      '<section class="public-section" aria-labelledby="home-learning"><div class="public-section-head"><h2 id="home-learning">跨境电商课程与工具</h2>' +
-        '<a class="public-text-link" href="#/progress">我的学习进度 ' + icon('chev', 14) + '</a></div>' +
-        '<div class="learning-links">' +
-          learningLink('/courses', 'book', '学习中心', '从订单链路开始，系统学习跨境电商。') +
-          learningLink('/calc', 'calc', '基础计算', '算单件净利、盈亏平衡价和目标定价。') +
-          learningLink('/sim', 'cart', '模拟订单', '练习从询盘到售后的六个决策。') +
-        '</div></section>' +
+      '<div class="home-index">' +
+        '<section aria-labelledby="home-workflows"><div class="public-section-head"><h2 id="home-workflows">AI 实操分享</h2>' +
+          '<a class="public-text-link" href="#/ai">全部 ' + workflows.length + ' 篇 ' + icon('arrow', 15) + '</a></div>' +
+          workflowList(workflows.slice(0, 3), 'h3') + '</section>' +
+        '<section aria-labelledby="home-tools"><div class="public-section-head"><h2 id="home-tools">速查与工具</h2></div>' +
+          '<ul class="resource-list">' +
+            resourceLink('/glossary', '术语词典', '查广告、物流、结算等业务术语') +
+            resourceLink('/compare', '对比速查', '并排看平台、物流和广告方案') +
+            resourceLink('/calc', '利润与定价计算', '测算净利与盈亏平衡价') +
+            resourceLink('/sim', '模拟订单', '练习从询盘到售后的六个决策') +
+          '</ul></section>' +
+      '</div>' +
     '</div>';
   };
 
-  function learningLink(path, iconName, title, description) {
-    return '<a class="learning-link" href="#' + path + '">' + icon(iconName, 21) +
-      '<span><b>' + title + '</b><span>' + description + '</span></span>' + icon('chev', 15) + '</a>';
+  function resourceLink(path, title, description) {
+    return '<li><a class="resource-entry" href="#' + path + '">' +
+      '<span><b>' + title + '</b><span>' + description + '</span></span>' + icon('arrow', 16) + '</a></li>';
   }
 
   P.ai = function () {
-    return '<div class="public-page"><header class="public-intro"><h1>AI 实操分享</h1>' +
+    return '<div class="public-page workflow-page"><header class="public-intro"><h1>AI 实操分享</h1>' +
       '<p>每篇围绕一个跨境电商任务，包含可复制的提示词、输出样例和人工复核清单。示例使用虚构商品或订单，方便你直接练习。</p></header>' +
-      workflowCards('h2') + '</div>';
+      workflowList(workflows, 'h2') + '</div>';
   };
 
   function findWorkflow(id) {
@@ -73,7 +79,7 @@
     if (!work) return '<div class="empty"><h1>找不到这篇分享</h1><p><a class="btn" href="#/ai">返回 AI 实操分享</a></p></div>';
     return '<article class="public-page work-article">' +
       '<a class="public-text-link work-back" href="#/ai">← 全部 AI 实操</a>' +
-      '<header class="public-intro"><span class="tag ' + esc(work.tone) + '">' + esc(work.category) + '</span>' +
+      '<header class="public-intro"><p class="entry-category">' + esc(work.category) + '</p>' +
       '<h1>' + esc(work.title) + '</h1><p>' + esc(work.scenario) + '</p></header>' +
       '<section class="work-section"><h2>准备输入</h2><p>' + esc(work.input) + '</p></section>' +
       '<section class="work-section"><h2>操作步骤</h2>' + listHTML(work.steps, 'ol', 'work-checks') + '</section>' +
@@ -128,7 +134,7 @@
         '<li><b>项目交付</b> · GitHub Pages 发布，内容校验随部署运行，学习记录存于本地浏览器并支持备份。</li></ul>' +
         '<div class="public-actions"><a class="btn primary" href="#/lesson/m01l1">体验一节课 ' + icon('arrow', 16) + '</a>' +
         '<a class="btn" href="' + projectUrl + '">查看项目源码</a></div></div>' +
-        '<a class="portfolio-image" href="#/lesson/m01l1"><img src="docs/images/lesson.jpg" width="1100" height="993" ' +
+        '<a class="portfolio-image" aria-label="体验课时阅读" href="#/lesson/m01l1"><img src="docs/images/lesson.jpg" width="1200" height="900" ' +
         'alt="课时阅读界面，包含三种跨境电商模式的对比表、课时目录和学习要点"></a>' +
       '</article></section></div>';
   };

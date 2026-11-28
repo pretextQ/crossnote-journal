@@ -11,14 +11,10 @@
 
   /* ============ 术语词典 ============ */
   var STAGES = [
-    { n: 1, key: '核心', title: '面试必备 43 词', en: 'CORE 43',
-      desc: '面试官真正会问的那批词：指标、广告、Listing、成本与库存。这一层能张嘴就来，专业面基本就稳了。' },
-    { n: 2, key: '基础', title: '入门还要补的名词', en: 'FOUNDATION',
-      desc: '把生意认全：谁在付钱、货怎么走、钱怎么分。这一层是理解整条链路的地基。' },
-    { n: 3, key: '进阶', title: '开始自己做判断', en: 'JUDGEMENT',
-      desc: '开始做决策：选品、定价、投放、库存与合规，每个词背后都是一笔账或一条红线。' },
-    { n: 4, key: '实战', title: '守住不出事', en: 'DEFENCE',
-      desc: '把风险管住：账号绩效、侵权、认证、纠纷与资金安全，这些词平时用不上，出事时最贵。' }
+    { n: 1, key: '核心', title: '面试核心词' },
+    { n: 2, key: '基础', title: '业务基础' },
+    { n: 3, key: '进阶', title: '运营进阶' },
+    { n: 4, key: '实战', title: '实战与风险' }
   ];
   var TAG_ORDER = ['商品', '平台', '选品', '广告', '物流', '结算', '合规', '客服'];
 
@@ -60,17 +56,15 @@
     var counts = { 1: 0, 2: 0, 3: 0, 4: 0 };
     all.forEach(function (g) { counts[g.level || 1] = (counts[g.level || 1] || 0) + 1; });
 
-    var html = '<div class="eyebrow">Reference</div><h1 style="margin:8px 0 8px">术语词典</h1>';
-    html += '<p class="lead">第一层是面试必备的 43 个核心词，先把这层啃透；其余按「入门 → 进阶 → 实战」排在下三层，需要时再往下翻。共 ' + all.length + ' 个词。</p>';
+    var html = '<h1>术语词典</h1>';
+    html += '<p class="lead">共 ' + all.length + ' 个词条。可以按层浏览，也可以直接搜索广告指标、物流方式或结算用语。</p>';
 
     html += '<div class="gstage">';
     STAGES.forEach(function (s) {
       var on = s.n === stage && !q;
-      html += '<a class="gstage-card' + (on ? ' on' : '') + '" href="#/glossary?stage=' + s.n + '">' +
-        '<div class="gstage-top"><span class="gstage-num">0' + s.n + '</span><span class="gstage-title">' + esc(s.title) + '</span></div>' +
-        '<div class="gstage-meta">' + s.key + '　' + counts[s.n] + ' 个词</div>' +
-        '<div class="gstage-bar"><i style="width:' + Math.round(counts[s.n] / all.length * 100) + '%"></i></div>' +
-        '<p class="gstage-desc">' + esc(s.desc) + '</p></a>';
+      html += '<a class="gstage-card' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' href="#/glossary?stage=' + s.n + '">' +
+        '<span class="gstage-title">' + esc(s.title) + '</span>' +
+        '<span class="gstage-meta">' + counts[s.n] + ' 个词</span></a>';
     });
     html += '</div>';
 
@@ -86,7 +80,7 @@
     var tags = ['全部'].concat(tagKeys);
 
     html += '<div class="gsearch" style="margin-top:18px">';
-    html += '<input class="input" id="gq" placeholder="搜索术语、英文或释义，四层一起找…" value="' + esc(q) + '">';
+    html += '<input class="input" id="gq" aria-label="搜索术语" placeholder="搜索术语、英文或释义" value="' + esc(q) + '">';
     html += '<div class="row wrap">';
     tags.forEach(function (t) {
       var href = '#/glossary?stage=' + stage + (t === '全部' ? '' : '&tag=' + encodeURIComponent(t));
@@ -151,9 +145,7 @@
         shown = scoped.length;
         var s = stageOf(stage);
         pieces.push('<section class="gsec"><div class="gsec-head"><h2>第' + s.n + '层 · ' + esc(s.title) + '</h2>' +
-          '<span class="gsec-meta">' + s.en + '　' + scoped.length + ' 个词</span></div>' +
-          (activeTag === '全部' ? '<p class="gsec-note">' + esc(s.desc) + '</p>' : '') +
-          '</section>');
+          '<span class="gsec-meta">' + scoped.length + ' 个词</span></div></section>');
         var map = groupByTag(scoped);
         var keys = orderedTags(map);
         if (!keys.length) {
@@ -187,7 +179,7 @@
   P.compare = function (params, query) {
     var groups = compare();
     var active = query.id || (groups[0] && groups[0].id);
-    var html = '<div class="eyebrow">Reference</div><h1 style="margin:8px 0 8px">对比速查</h1>';
+    var html = '<h1>对比速查</h1>';
     html += '<p class="lead">几组高频的对比表：平台怎么选、物流怎么配、广告怎么投、怎么定价、怎么收钱。表格会随市场变化，数字以官方最新为准。</p>';
     html += '<div class="ctabs" style="margin-top:22px">';
     groups.forEach(function (g) {
@@ -197,7 +189,8 @@
     var g = groups.filter(function (x) { return x.id === active; })[0] || groups[0];
     if (!g) return html + '<div class="empty"><div class="big">·</div><p>还没有对比数据。</p></div>';
     html += '<p class="muted" style="font-size:12.5px;margin-bottom:12px">' + esc(g.desc) + '</p>';
-    html += '<div style="overflow:auto"><table class="ctable"><thead><tr>' + g.head.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    html += '<div class="compare-table" tabindex="0" role="region" aria-label="' + esc(g.title) + '">' +
+      '<table class="ctable"><thead><tr>' + g.head.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
     g.rows.forEach(function (r) {
       html += '<tr>' + r.map(function (c, i) { return i === 0 ? '<td><b>' + esc(c) + '</b></td>' : '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
     });
@@ -209,7 +202,7 @@
   P.openSearch = function () {
     var body = '<input class="search-box" id="q" aria-label="搜索站内内容" placeholder="搜 AI 工作流、课程、术语或工具…" autocomplete="off">' +
       '<div id="results" style="margin-top:12px;max-height:52vh;overflow:auto"></div>';
-    var box = ui.modal({ eyebrow: 'Search', title: '搜索', body: body });
+    var box = ui.modal({ title: '搜索', body: body });
     var input = box.querySelector('#q');
     var resultsEl = box.querySelector('#results');
     input.focus();

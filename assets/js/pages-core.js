@@ -14,7 +14,6 @@
     });
     return out;
   }
-  function totalLessons() { var n = 0; mods().forEach(function (m) { n += (m.lessons || []).length; }); return n; }
 
   /* ================= 学习进度 ================= */
   P.progress = function () {
@@ -55,27 +54,22 @@
 
     html += '<div class="section-head"><div><h2>课程进度</h2></div>' +
       '<a class="btn sm" href="#/courses">全部 ' + modules.length + ' 个模块 →</a></div>';
-    html += '<div class="modules">';
-    modules.forEach(function (m) { html += cardHTML(m); });
-    html += '</div>';
+    html += moduleList(modules);
 
     html += '<p class="muted" style="margin-top:30px;font-size:11.5px">本站为纯静态站点，所有学习记录只保存在你自己的浏览器本地。</p>';
     return html;
   };
 
-  function cardHTML(m) {
-    var s = store.moduleStats(m);
-    var levelTag = m.level === '入门' ? 'sage' : (m.level === '进阶' ? 'blue' : 'clay');
-    var h = '<a class="mcard' + (s.pct === 100 ? ' mcard-done' : '') + '" href="#/module/' + m.id + '">';
-    h += '<div class="ribbon" style="width:' + s.pct + '%"></div>';
-    h += '<div class="mcard-top"><span class="mcard-no">' + esc(m.no) + '</span><span class="tag ' + levelTag + '">' + esc(m.level) + '</span></div>';
-    h += '<h3>' + esc(m.title) + '</h3>';
-    h += '<p class="desc">' + esc(m.subtitle) + '</p>';
-    h += '<div class="mcard-meta"><span>' + (m.lessons || []).length + ' 节课 · 约 ' + m.minutes + ' 分钟</span><span class="go">' + (s.done ? '继续' : '去学习') + ' ' + icon('arrow', 13) + '</span></div>';
-    h += '<div class="mcard-foot"><div class="prog"><span>' + s.done + '/' + s.total + '</span><span class="bar"><i style="width:' + s.pct + '%"></i></span></div>' +
-      '<span>' + (s.pct === 100 ? '已完成' : s.pct > 0 ? '进行中' : '未开始') + '</span></div>';
-    h += '</a>';
-    return h;
+  function moduleList(modules) {
+    return '<ul class="modules">' + modules.map(function (m) {
+      var s = store.moduleStats(m);
+      return '<li><a class="module-entry" href="#/module/' + m.id + '">' +
+        '<span class="module-no" aria-label="模块 ' + esc(m.no) + '">' + esc(m.no) + '</span>' +
+        '<span class="module-copy"><strong>' + esc(m.title) + '</strong><span>' + esc(m.subtitle) + '</span></span>' +
+        '<span class="module-meta"><span>' + esc(m.level) + ' · ' + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' +
+        '<span class="' + (s.pct === 100 ? 'module-complete' : '') + '">' + (s.pct === 100 ? '已完成' : '已完成 ' + s.done + '/' + s.total) + '</span></span>' +
+        icon('arrow', 16) + '</a></li>';
+    }).join('') + '</ul>';
   }
 
   /* ================= 学习中心 ================= */
@@ -84,20 +78,18 @@
     var list = mods();
     var levels = ['all', '入门', '进阶', '实战'];
     var ov = store.overall();
-    var html = '<div class="eyebrow">Learning studio</div><h1 style="margin:8px 0 8px">学习中心</h1>';
-    html += '<p class="lead">课程按「看懂 → 会做 → 算清」的顺序编排。每个模块六节课，每节课十五分钟左右，读完能马上落到自己的店铺上。</p>';
-    html += '<div class="filters" style="margin-top:22px">';
+    var html = '<header class="course-intro"><h1>学习中心</h1>';
+    html += '<p class="lead">从一笔出口订单开始，按业务环节学选品、上架、广告、定价和履约。也可以直接选一个模块读。</p></header>';
+    html += '<div class="filters course-filters">';
     levels.forEach(function (lv) {
       var on = lv === level;
-      html += '<a class="chip' + (on ? ' on' : '') + '" href="#/courses' + (lv === 'all' ? '' : '?level=' + encodeURIComponent(lv)) + '">' + (lv === 'all' ? '全部' : lv) + '</a>';
+      html += '<a class="chip' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' href="#/courses' +
+        (lv === 'all' ? '' : '?level=' + encodeURIComponent(lv)) + '">' + (lv === 'all' ? '全部' : lv) + '</a>';
     });
-    html += '<span class="muted" style="margin-left:auto;font-size:12px">' + ov.done + '/' + ov.total + ' 课时已完成</span>';
+    html += '<a class="course-progress" href="#/progress">' + ov.done + '/' + ov.total + ' 课时已完成 ' + icon('arrow', 14) + '</a>';
     html += '</div>';
     var shown = list.filter(function (m) { return level === 'all' || m.level === level; });
-    html += '<div class="modules">';
-    shown.forEach(function (m) { html += cardHTML(m); });
-    html += '</div>';
-    if (!shown.length) html += '<div class="empty"><div class="big">·</div><p>这个难度还没有模块。</p></div>';
+    html += shown.length ? moduleList(shown) : '<div class="empty"><p>这个难度还没有模块。</p></div>';
     return html;
   };
 
@@ -108,7 +100,7 @@
     var s = store.moduleStats(m);
     var idx = mods().indexOf(m);
     var prev = mods()[idx - 1], nextM = mods()[idx + 1];
-    var html = '<div class="eyebrow">Module ' + esc(m.no) + (m.en ? ' · ' + esc(m.en) : '') + '</div>';
+    var html = '<div class="eyebrow">模块 ' + esc(m.no) + '</div>';
     html += '<h1 style="margin:9px 0 10px">' + esc(m.title) + '</h1>';
     html += '<p class="lead">' + esc(m.intro) + '</p>';
     html += '<div class="row wrap" style="margin:16px 0 4px"><span class="tag sage">' + esc(m.level) + '</span>' +
@@ -116,20 +108,20 @@
       '<span class="tag">进度 ' + s.done + '/' + s.total + '</span></div>';
     html += '<div class="bar" style="margin:14px 0 26px;max-width:320px"><i style="width:' + s.pct + '%"></i></div>';
 
-    html += '<div class="cols-2" style="align-items:start">';
-    html += '<div><h2 style="font-size:16px;margin-bottom:10px">学完你能</h2><ul class="kp" style="font-size:13px">';
+    html += '<div class="module-outline">';
+    html += '<div><h2>学完你能</h2><ul class="kp">';
     (m.outcomes || []).forEach(function (o) { html += '<li>' + esc(o) + '</li>'; });
     html += '</ul></div>';
-    html += '<div><h2 style="font-size:16px;margin-bottom:10px">课时</h2><div style="display:flex;flex-direction:column;gap:8px">';
+    html += '<div><h2>课时</h2><ol class="module-lessons">';
     (m.lessons || []).forEach(function (l, i) {
       var done = store.isDone(l.id);
-      html += '<a class="card" style="padding:12px 14px;display:flex;gap:12px;align-items:center" href="#/lesson/' + l.id + '">';
-      html += '<span class="' + (done ? 'tag sage' : 'tag') + '" style="font-family:var(--mono)">' + (done ? '✓' : String(i + 1).padStart(2, '0')) + '</span>';
-      html += '<span style="flex:1"><b style="font-size:13.5px;font-weight:600">' + esc(l.title) + '</b>';
-      html += '<span class="muted" style="display:block;font-size:11.5px">' + l.minutes + ' 分钟 · ' + esc(l.summary) + '</span></span>';
-      html += '<span class="muted">' + icon('chev', 14) + '</span></a>';
+      html += '<li><a class="lesson-entry" href="#/lesson/' + l.id + '">';
+      html += '<span class="module-no"' + (done ? ' aria-label="已完成"' : '') + '>' + (done ? '✓' : String(i + 1).padStart(2, '0')) + '</span>';
+      html += '<span class="module-copy"><strong>' + esc(l.title) + '</strong>';
+      html += '<span>' + l.minutes + ' 分钟 · ' + esc(l.summary) + '</span></span>';
+      html += icon('arrow', 16) + '</a></li>';
     });
-    html += '</div></div></div>';
+    html += '</ol></div></div>';
 
     html += '<div class="divider" style="margin:28px 0"></div>';
     html += '<div class="spread">';
@@ -143,7 +135,7 @@
   function sectionHTML(sec, idx) {
     switch (sec.type) {
       case 'p': return '<p>' + esc(sec.text) + '</p>';
-      case 'h': return '<h3 id="sec-' + idx + '">' + esc(sec.text) + '</h3>';
+      case 'h': return '<h2 id="sec-' + idx + '">' + esc(sec.text) + '</h2>';
       case 'list': {
         var tag = sec.ordered ? 'ol' : 'ul';
         var inner = (sec.items || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('');
@@ -151,16 +143,17 @@
       }
       case 'table': {
         var cap = sec.caption ? '<caption>' + esc(sec.caption) + '</caption>' : '';
-        var head = '<thead><tr>' + (sec.head || []).map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead>';
+        var head = '<thead><tr>' + (sec.head || []).map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead>';
         var body = '<tbody>' + (sec.rows || []).map(function (r) {
           return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody>';
-        return '<table>' + cap + head + body + '</table>';
+        return '<div class="lesson-table" tabindex="0" role="region" aria-label="' + esc(sec.caption || '课程表格') + '">' +
+          '<table>' + cap + head + body + '</table></div>';
       }
       case 'callout': {
         var tone = sec.tone || 'tip';
         var label = { tip: '提示', warn: '注意', note: '备注', quote: '记一句' }[tone] || '提示';
-        return '<div class="callout ' + tone + '"><div class="ct">' + icon(tone === 'warn' ? 'close' : 'spark', 13) + esc(sec.title || label) + '</div>' + esc(sec.text) + '</div>';
+        return '<div class="callout ' + tone + '"><div class="ct">' + esc(sec.title || label) + '</div>' + esc(sec.text) + '</div>';
       }
       case 'steps': {
         var items = (sec.items || []).map(function (it) {
@@ -170,6 +163,14 @@
       }
       default: return '';
     }
+  }
+
+  function lessonToc(sections) {
+    var headings = sections.map(function (s, i) { return s.type === 'h' ? { title: s.text, index: i } : null; }).filter(Boolean);
+    if (!headings.length) return '';
+    return '<ul class="toc">' + headings.map(function (heading) {
+      return '<li><button type="button" data-goto="sec-' + heading.index + '">' + esc(heading.title) + '</button></li>';
+    }).join('') + '</ul>';
   }
 
   P.lesson = function (params) {
@@ -185,11 +186,16 @@
     var notes = store.notesOf(l.id);
 
     var body = (l.sections || []).map(sectionHTML).join('');
+    var toc = lessonToc(l.sections || []);
+    var titleDivider = l.title.indexOf('：');
+    var title = titleDivider === -1 ? esc(l.title) :
+      '<span>' + esc(l.title.slice(0, titleDivider + 1)) + '</span><span>' + esc(l.title.slice(titleDivider + 1)) + '</span>';
 
     var h = '<div class="reader"><article>';
-    h += '<div class="lesson-head"><a class="eyebrow" href="#/module/' + m.id + '">Module ' + esc(m.no) + ' · ' + esc(m.title) + '</a>';
-    h += '<h1>' + esc(l.title) + '</h1>';
-    h += '<p class="muted" style="font-size:13px;margin:0">' + esc(l.summary) + ' · 约 ' + l.minutes + ' 分钟</p></div>';
+    h += '<div class="lesson-head"><div class="eyebrow">模块 ' + esc(m.no) + ' · 第 ' + (li + 1) + ' 课 · 约 ' + l.minutes + ' 分钟</div>';
+    h += '<h1>' + title + '</h1>';
+    h += '<p>' + esc(l.summary) + '</p></div>';
+    if (toc) h += '<details class="lesson-mobile-toc"><summary>本课目录</summary>' + toc + '</details>';
     h += '<div class="lesson-body" id="lesson-body">' + body + '</div>';
 
     h += '<div class="lesson-foot">';
@@ -215,17 +221,11 @@
     h += '</article>';
 
     h += '<aside class="rail">';
-    h += '<div class="rail-card"><h4>本课要点</h4><ul class="kp">' + (l.keyPoints || []).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
-    var heads = (l.sections || []).map(function (s, i) { return s.type === 'h' ? { t: s.text, i: i } : null; }).filter(Boolean);
-    if (heads.length) {
-      h += '<div class="rail-card"><h4>目录</h4><ul class="toc" id="toc">' + heads.map(function (x, i) {
-        return '<li data-goto="sec-' + x.i + '"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(x.t) + '</span></li>';
-      }).join('') + '</ul></div>';
-    }
-    h += '<div class="rail-card" style="background:var(--sage-soft);border-color:rgba(111,129,83,.2)">';
+    if (toc) h += '<nav class="rail-card rail-toc" aria-label="本课目录"><h2>本课目录</h2>' + toc + '</nav>';
+    h += '<div class="rail-card"><h2>本课要点</h2><ul class="kp">' + (l.keyPoints || []).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
+    h += '<div class="rail-card">';
     var qCount = (global.__QUIZ || []).filter(function (q) { return q.moduleId === m.id; }).length;
-    h += '<h4 style="color:#4b5a35">读完做一遍</h4><p style="font-size:12.5px;margin:0 0 10px;color:#4b5a35">用本模块的 ' + qCount + ' 道题确认自己真的看懂了。</p>';
-    h += '<a class="btn sm sage" href="#/practice?module=' + m.id + '">去做题</a></div>';
+    h += '<h2>模块练习</h2><a class="btn sm" href="#/practice?module=' + m.id + '">做 ' + qCount + ' 道练习题 ' + icon('arrow', 14) + '</a></div>';
     h += '</aside></div>';
     return h;
   };
@@ -246,7 +246,7 @@
       var body = '<p class="muted" style="font-size:12.5px;margin:0 0 12px">笔记只存在本机浏览器，导出备份时才离开设备。</p>' +
         '<textarea class="input" id="note-text" placeholder="写下你的理解、疑问，或要落地的动作…"></textarea>' +
         '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="note-save">保存笔记</button></div>';
-      ui.modal({ eyebrow: 'Note', title: found.lesson.title, body: body, onMount: function (box) {
+      ui.modal({ eyebrow: '课时笔记', title: found.lesson.title, body: body, onMount: function (box) {
         box.querySelector('#note-save').addEventListener('click', function () {
           var t = box.querySelector('#note-text').value;
           if (!t.trim()) { ui.toast('笔记是空的'); return; }
@@ -258,14 +258,23 @@
         box.querySelector('#note-text').focus();
       } });
     });
-    root.addEventListener('click', function (e) {
-      var del = e.target.closest('[data-del-note]');
-      if (del) { store.removeNote(del.getAttribute('data-del-note')); ui.toast('已删除'); CJ.router.render(); }
+    ui.qsa('[data-del-note]', root).forEach(function (button) {
+      button.addEventListener('click', function () {
+        store.removeNote(button.getAttribute('data-del-note'));
+        ui.toast('已删除');
+        CJ.router.render();
+      });
     });
-    ui.qsa('#toc li', root).forEach(function (li) {
-      li.addEventListener('click', function () {
-        var el = root.querySelector('#' + li.getAttribute('data-goto'));
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    ui.qsa('[data-goto]', root).forEach(function (button) {
+      button.addEventListener('click', function () {
+        var heading = root.querySelector('#' + button.getAttribute('data-goto'));
+        var details = button.closest('details');
+        if (details) details.open = false;
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ block: 'start' });
+        }
       });
     });
   };

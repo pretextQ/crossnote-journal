@@ -32,7 +32,7 @@
       return quizHTML();
     }
 
-    var h = '<div class="eyebrow">Practice</div><h1 style="margin:8px 0 8px">练习与复习</h1>';
+    var h = '<h1>练习与复习</h1>';
     h += '<p class="lead">先做题发现盲点，再回课程补。错题会自动进错题本，答对一次才算过关。</p>';
     h += '<div class="cols-3" style="margin-top:22px">';
     h += '<div class="card" style="padding:18px"><div class="tag sage">题库</div><h3 style="margin:10px 0 6px">' + total + ' 道题</h3>' +
@@ -66,7 +66,6 @@
     if (s.done) {
       var acc = Math.round(s.score / s.list.length * 100);
       var h = '<div class="quiz-wrap"><div class="qcard" style="text-align:center;padding:36px">';
-      h += '<div class="eyebrow" style="justify-content:center">Session complete</div>';
       h += '<h1 style="margin:14px 0">' + acc + '%</h1>';
       h += '<p class="muted">答对 ' + s.score + ' / ' + s.list.length + ' 题</p>';
       h += '<div class="row" style="justify-content:center;margin-top:20px;flex-wrap:wrap">';
@@ -132,7 +131,7 @@
     var notes = st.notes.slice();
     var q = (query.q || '').trim().toLowerCase();
     if (q) notes = notes.filter(function (n) { return (n.text || '').toLowerCase().indexOf(q) >= 0; });
-    var h = '<div class="eyebrow">Journal</div><h1 style="margin:8px 0 8px">笔记与回顾</h1>';
+    var h = '<h1>笔记与回顾</h1>';
     h += '<p class="lead">在课时页随手记下的理解、疑问和待办，都汇总在这里。</p>';
     h += '<div class="gsearch" style="margin-top:20px"><input class="input" id="nq" placeholder="搜索笔记…" value="' + esc(query.q || '') + '">' +
       '<span class="muted" style="font-size:12px;margin-left:auto">共 ' + st.notes.length + ' 条</span></div>';

@@ -11,7 +11,7 @@
   P.calc = function () {
     var saved = (store.state.calc && store.state.calc.inputs) || CALC_DEFAULT;
     var v = Object.assign({}, CALC_DEFAULT, saved);
-    var h = '<div class="eyebrow">Tools</div><h1 style="margin:8px 0 8px">基础计算</h1>';
+    var h = '<h1>利润与定价计算</h1>';
     h += '<p class="lead">把一笔单的账拆开算。输入即时计算，结果只在本机，不上传。售价用美元，采购与头程用人民币。</p>';
     h += '<div class="calc" style="margin-top:22px">';
     h += '<div class="card" style="padding:20px"><h3 style="font-size:14px;margin-bottom:14px">输入</h3>';

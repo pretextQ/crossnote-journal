@@ -9,7 +9,7 @@
     var st = store.state;
     var ov = store.overall();
     var qs = store.quizStats();
-    var h = '<div class="eyebrow">Journal</div><h1 style="margin:8px 0 8px">数据与备份</h1>';
+    var h = '<h1>数据与备份</h1>';
     h += '<p class="lead">本站没有服务器，进度、笔记、答题记录都存在这个浏览器的 localStorage 里。换设备或清缓存前，记得导出。</p>';
     h += '<div class="cols-2" style="margin-top:22px;align-items:start">';
     h += '<div class="card" style="padding:20px"><h3 style="font-size:14px;margin-bottom:12px">当前数据</h3><div class="kv-list">';
@@ -89,7 +89,7 @@
       var body = '<p style="font-size:13.5px">这会清空进度、笔记、答题记录与模拟结果，且无法撤销。确定吗？</p>' +
         '<div class="row" style="justify-content:flex-end;margin-top:18px;gap:8px">' +
         '<button class="btn sm" data-close>取消</button><button class="btn sm" id="do-reset" style="background:var(--bad);border-color:var(--bad);color:#fff">确认清空</button></div>';
-      ui.modal({ eyebrow: 'Danger', title: '清空所有数据', body: body, onMount: function (box) {
+      ui.modal({ title: '清空所有数据', body: body, onMount: function (box) {
         box.querySelector('#do-reset').addEventListener('click', function () {
           store.reset();
           ui.closeModal();

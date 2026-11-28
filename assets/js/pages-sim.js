@@ -72,13 +72,12 @@
   P.sim = function () {
     var s = simState();
     var key = SIM_ORDER[s.step];
-    var h = '<div class="eyebrow">Simulation</div><h1 style="margin:8px 0 8px">模拟订单</h1>';
+    var h = '<h1>模拟订单</h1>';
     h += '<p class="lead">一笔十件的跨境订单，六个节点要你做决定。后果会累积到评分与信任度上，没有标准答案，只有代价。</p>';
     h += '<div class="sim" style="margin-top:22px">';
     h += '<div class="sim-stage">';
     if (s.done) {
       var grade = s.score >= 85 ? 'A' : s.score >= 70 ? 'B' : s.score >= 55 ? 'C' : 'D';
-      h += '<div class="eyebrow">Order closed</div>';
       h += '<h1 style="margin:12px 0">最终评分 ' + grade + '</h1>';
       h += '<p class="lead">总分 ' + s.score + ' / 100　累计现金 ' + (s.cash >= 0 ? '+' : '') + s.cash + ' 美元　客户信任 ' + s.trust + ' / 100</p>';
       h += '<div class="callout"><div class="ct">' + icon('spark', 13) + '复盘</div>' + verdict(s) + '</div>';
