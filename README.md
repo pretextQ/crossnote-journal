@@ -4,7 +4,7 @@
 
 [查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses)
 
-没有构建步骤，没有后端，没有外部 CDN，没有 npm 依赖。双击 `index.html` 就能打开，`git push` 到 GitHub Pages 就能上线。
+本地可直接双击 `index.html`，无需构建或安装依赖。GitHub Actions 部署时会把应用脚本和内容合并到一个带版本号的文件中，避免浏览器混用不同版本的脚本。
 
 ![网站首页](docs/images/home.jpg)
 
@@ -74,7 +74,7 @@ python -m http.server 8080
 2. 在 **Build and deployment** 的 Source 里选择 **GitHub Actions**；
 3. 推一次代码，等待 Actions 跑完，站点地址是 `https://<用户名>.github.io/crossnote-journal/`。
 
-也可以不用 Actions：在 Pages 里选 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`，效果一样，因为整个站点就是静态文件。
+本地可运行 `node tools/build-pages.mjs <输出目录>` 生成与 Actions 相同的静态部署文件。
 
 ## 目录结构
 
@@ -103,7 +103,8 @@ python -m http.server 8080
 │   ├── CONTENT-SCHEMA.md       # 内容数据结构说明（二次编辑必读）
 │   └── images/                 # README 截图
 └── tools/
-    └── validate-content.mjs    # 内容校验脚本
+    ├── validate-content.mjs    # 内容校验脚本
+    └── build-pages.mjs         # Pages 部署打包脚本
 ```
 
 ## 改内容

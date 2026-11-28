@@ -170,5 +170,8 @@
     bindChrome();
     CJ.pages.registerAll();
     CJ.router.start(global.document.getElementById('view'));
+    global.document.getElementById('app').hidden = false;
+    var startup = global.document.getElementById('startup');
+    if (startup) startup.remove();
   });
 })(window);

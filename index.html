@@ -16,11 +16,23 @@
 <link rel="stylesheet" href="assets/css/public.css">
 </head>
 <body>
-<div class="app" id="app">
-  <div class="empty"><p>正在加载…</p></div>
+<div class="empty" id="startup">
+  <h1>跨境电商实务手册</h1>
+  <p id="startup-status" role="status">正在加载课程…</p>
+  <p id="startup-retry" hidden><a class="btn" href="index.html?retry=1#/">重新打开首页</a></p>
 </div>
+<div class="app" id="app" hidden></div>
 <noscript><p style="padding:40px;text-align:center">这个站点需要启用 JavaScript 才能阅读。</p></noscript>
+<script>
+  window.addEventListener('load', function () {
+    var status = document.getElementById('startup-status');
+    if (!status) return;
+    status.textContent = '课程页面加载失败，请重新打开首页。';
+    document.getElementById('startup-retry').hidden = false;
+  });
+</script>
 
+<!-- scripts:start -->
 <!-- 内容数据（纯静态，按顺序加载） -->
 <script defer src="assets/js/data/modules/m01.js"></script>
 <script defer src="assets/js/data/modules/m02.js"></script>
@@ -56,5 +68,6 @@
 <script defer src="assets/js/pages-backup.js"></script>
 <script defer src="assets/js/routes.js"></script>
 <script defer src="assets/js/app.js"></script>
+<!-- scripts:end -->
 </body>
 </html>
