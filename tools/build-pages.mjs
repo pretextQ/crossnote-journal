@@ -26,3 +26,19 @@ for (const entry of ['assets', 'docs', 'README.md']) {
 writeFileSync(path.join(output, bundlePath), bundle);
 writeFileSync(path.join(output, 'index.html'), html.replace(scriptBlock[0], script));
 console.log('Packaged ' + files.length + ' scripts in ' + bundlePath + '?v=' + version);
+
+// 实训独立入口也使用单一版本脚本，避免共享存储层与场景代码混用。
+const trainingRoot = path.join(root, 'assets/training');
+const trainingHTML = readFileSync(path.join(trainingRoot, 'index.html'), 'utf8');
+const trainingBlock = trainingHTML.match(/<!-- training-scripts:start -->[\s\S]*?<!-- training-scripts:end -->/);
+if (!trainingBlock) throw new Error('Missing training script block.');
+const trainingScripts = Array.from(trainingBlock[0].matchAll(/<script src="([\w./-]+\.js)"><\/script>/g), tag => tag[1]);
+const trainingBundle = trainingScripts.map(file => readFileSync(path.resolve(trainingRoot, file), 'utf8')).join('\n;\n');
+const trainingVersion = createHash('sha256').update(trainingBundle).digest('hex').slice(0, 16);
+const trainingCSS = readFileSync(path.join(trainingRoot, 'training.css'), 'utf8');
+const cssVersion = createHash('sha256').update(trainingCSS).digest('hex').slice(0, 16);
+writeFileSync(path.join(output, 'assets/training/site.js'), trainingBundle);
+writeFileSync(path.join(output, 'assets/training/index.html'), trainingHTML
+  .replace(trainingBlock[0], '<script src="site.js?v=' + trainingVersion + '"></script>')
+  .replace('href="training.css"', 'href="training.css?v=' + cssVersion + '"'));
+console.log('Packaged training scripts and versioned stylesheet.');

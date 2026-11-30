@@ -8,6 +8,7 @@
     notes: [],          // { id, lessonId, text, createdAt, updatedAt }
     quiz: { attempts: 0, correct: 0, wrong: {} , history: [] },  // wrong: qkey -> {count, lastAt}
     sim: { score: 0, finished: false, steps: [], log: [] },
+    training: null,     // 三天岗位实训的进度、答案与复盘
     settings: { showEn: true, dailyGoal: 1 },
     meta: { createdAt: 0, lastVisit: 0, visits: 0, streak: 0, lastDay: '' }
   };
@@ -20,6 +21,7 @@
   function deepMerge(base, patch) {
     if (!patch || typeof patch !== 'object') return base;
     Object.keys(patch).forEach(function (k) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
       var v = patch[k];
       if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
         deepMerge(base[k], v);
@@ -150,6 +152,18 @@
   /* ---------- sim ---------- */
   function saveSim(data) { state.sim = data; save(); }
 
+  function saveTraining(data) {
+    // 课程可能在另一个标签页里更新；保存实训时先读回最新记录。
+    var saved = read();
+    if (saved) state = deepMerge(clone(DEFAULT), saved);
+    state.training = data;
+    save();
+  }
+
+  global.addEventListener('storage', function (event) {
+    if (event.key === KEY) state = deepMerge(clone(DEFAULT), read());
+  });
+
   /* ---------- backup ---------- */
   function exportJSON() {
     return JSON.stringify({ app: 'crossborder-journal', exportedAt: new Date().toISOString(), state: state }, null, 2);
@@ -173,7 +187,7 @@
     moduleStats: moduleStats, overall: overall, nextLesson: nextLesson,
     addNote: addNote, updateNote: updateNote, removeNote: removeNote, notesOf: notesOf,
     recordAnswer: recordAnswer, wrongList: wrongList, clearWrong: clearWrong, quizStats: quizStats, qkey: qkey,
-    saveSim: saveSim,
+    saveSim: saveSim, saveTraining: saveTraining,
     exportJSON: exportJSON, importJSON: importJSON, reset: reset,
     today: today
   };

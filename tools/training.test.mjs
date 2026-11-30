@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const root = path.resolve(import.meta.dirname, '..');
+const read = file => readFileSync(path.join(root, file), 'utf8');
+function runtime(storage = new Map(), search = '', hash = '') {
+  const nodes = new Map();
+  function node(id) {
+    if (!nodes.has(id)) nodes.set(id, { innerHTML: '', textContent: '', style: {}, dataset: {},
+      classList: { add() {}, remove() {}, contains() { return false; } },
+      setAttribute() {}, getAttribute() { return null; }, querySelector() { return null; },
+      querySelectorAll() { return []; }, appendChild() {}, remove() {}, focus() {} });
+    return nodes.get(id);
+  }
+  const context = vm.createContext({ console, URLSearchParams, Date, Number, setTimeout() {},
+    location: { search, hash }, scrollY: 0, scrollTo() {}, addEventListener() {},
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+    document: { getElementById: node, querySelector() { return null; }, querySelectorAll() { return []; },
+      addEventListener() {}, createElement: () => node('new'), body: node('body') }
+  });
+  context.window = context;
+  for (const file of ['assets/js/store.js', 'assets/js/data/training.js', 'assets/training/training.js']) {
+    vm.runInContext(read(file), context, { filename: file });
+  }
+  return { context, storage, nodes };
+}
+
+test('all 21 training screens render, and every course link exists', () => {
+  const { context: c } = runtime();
+  assert.equal(c.STEPS.length, 21);
+  for (const step of c.STEPS) {
+    assert.equal(typeof step.render(), 'string', step.id);
+    const meta = c.__TRAINING.steps.find(row => row[0] === step.id);
+    assert.ok(meta, step.id);
+    assert.match(read('assets/js/data/modules/' + meta[3].slice(0, 3) + '.js'), new RegExp("id: ['\"]" + meta[3] + "['\"]"));
+  }
+});
+
+test('displayed costs reconcile with contribution and recommendation follows the model', () => {
+  const { context: c } = runtime();
+  assert.equal(c.D2_COSTS.purchase + c.D2_COSTS.freight + c.D2_COSTS.fulfillment, 8.25);
+  assert.ok(Math.abs(c.d2Calc(19.99).unit - 5.9429) < 0.000001);
+  const best = c.d2BestPrice();
+  assert.equal(best.price, 16.49);
+  for (let cents = 1199; cents <= 2199; cents += 50) assert.ok(c.d2Calc(cents / 100).total <= best.total);
+  c.APP.d2p.price = best.price;
+  c.APP.d2p.submitted = true;
+  assert.match(c.renderD2Price(), /定得不错/);
+  c.APP.d2p.price = 21.99;
+  assert.match(c.renderD2Price(), /最高点约为 \$16.49/);
+});
+
+test('reading and jumping do not award assessment points', () => {
+  const { context: c } = runtime(new Map(), '?mode=review', '#d3p');
+  assert.equal(c.trainingReport().got, 0);
+  assert.equal(c.__TRAINING.summary(c.APP.snapshot()).visited, 1);
+  c.APP.learn('ACOS');
+  assert.equal(c.APP.learned.length, 1);
+  assert.equal(c.trainingReport().got, 0);
+  assert.equal(c.d2CheckTitle('').filter(row => row.ok).length, 0);
+});
+
+test('title drafts, sliders, term reading and reflections survive reloading and review jumps', () => {
+  const initial = runtime();
+  const c = initial.context;
+  c.APP.d2l.typing('VOLTPEAK 65W USB-C Car Charger, Fast Charging for iPhone');
+  c.APP.d2p.setPrice('16.49');
+  c.APP.learn('CPC');
+  c.APP.reflect('diagnosis', '先检查归因窗口，再比较搜索词和广告位。');
+  const restored = runtime(initial.storage, '?mode=review', '#d2p').context;
+  assert.equal(restored.APP.d2p.price, 16.49);
+  assert.match(restored.APP.d2l.title, /^VOLTPEAK/);
+  assert.ok(restored.APP.learned.includes('CPC'));
+  assert.match(restored.APP.reflections.diagnosis, /归因窗口/);
+  assert.equal(restored.STEPS[restored.APP.step].id, 'd2p');
+  assert.equal(restored.APP.maxStep, 0, 'review jump must not pretend sequential completion');
+});
+
+test('backup round trip includes training; training saves and resets preserve course notes', () => {
+  const { context: c } = runtime();
+  c.CJ.store.markDone('m01l1');
+  c.CJ.store.addNote('m01l1', '课程笔记');
+  c.APP.reflect('experiment', '调整一个变量，观察完整周期内的贡献与成交。');
+  const backup = c.CJ.store.exportJSON();
+  c.CJ.store.reset();
+  c.CJ.store.importJSON(backup);
+  assert.equal(c.CJ.store.isDone('m01l1'), true);
+  assert.equal(c.CJ.store.state.notes.length, 1);
+  assert.match(c.CJ.store.state.training.reflections.experiment, /一个变量/);
+  c.APP.reset();
+  assert.equal(c.CJ.store.isDone('m01l1'), true);
+  assert.equal(c.CJ.store.state.notes.length, 1);
+  assert.equal(c.CJ.store.state.training.reflections.experiment, '');
+});
+
+test('saving training merges notes written by another tab', () => {
+  const a = runtime();
+  const b = runtime(a.storage);
+  b.context.CJ.store.addNote('m01l2', '另一标签页的新笔记');
+  a.context.APP.reflect('diagnosis', '有依据的判断');
+  assert.equal(a.context.CJ.store.state.notes[0].text, '另一标签页的新笔记');
+});
+
+test('reflection text is escaped in reports and blank work earns no reflection completion', () => {
+  const { context: c } = runtime();
+  c.APP.reflect('diagnosis', '<img src=x onerror=alert(1)>');
+  c.APP.reflect('experiment', '   ');
+  const html = c.reflectionFields();
+  assert.ok(!html.includes('<img'));
+  assert.ok(html.includes('&lt;img'));
+  assert.equal(c.trainingReport().reflections, 1);
+});
+
+test('writing the title last enables submission, clearing it disables submission', () => {
+  const { context: c, nodes } = runtime();
+  c.D2_BULLETS.forEach((item, i) => { c.APP.d2l.slots[i] = item.ans; });
+  c.APP.d2l.typing('VOLTPEAK 65W Car Charger');
+  assert.equal(nodes.get('listing-submit').disabled, false);
+  c.APP.d2l.typing('');
+  assert.equal(nodes.get('listing-submit').disabled, true);
+});
+
+test('submitted practice branches remain renderable', () => {
+  const { context: c } = runtime();
+  c.APP.l1.found = ['buybox', 'image2', 'review']; c.APP.l1.phase = 'priority';
+  c.APP.l2.marks = ['c1', 'c4']; c.APP.l2.stage = 'result';
+  c.APP.l3.submitted = true; c.APP.l3.bidDone = true;
+  c.APP.l4.p1 = 'b'; c.APP.l4.p2 = 'a';
+  c.APP.l5.picked = 'd3'; c.APP.l5.locked = true;
+  c.APP.l6.submitted = true; c.APP.l6.bidApplied = true;
+  c.APP.d2w.submitted = true; c.APP.d2l.submitted = true; c.APP.d2v.submitted = true;
+  c.APP.d3type.submitted = true;
+  for (const step of c.STEPS) assert.equal(typeof step.render(), 'string', step.id);
+});

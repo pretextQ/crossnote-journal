@@ -15,6 +15,8 @@
     h += '<div class="card" style="padding:20px"><h3 style="font-size:14px;margin-bottom:12px">当前数据</h3><div class="kv-list">';
     h += '<div><span>已完成课时</span><span>' + ov.done + ' / ' + ov.total + '</span></div>';
     h += '<div><span>笔记</span><span>' + st.notes.length + ' 条</span></div>';
+    var training = global.__TRAINING.summary(st.training);
+    h += '<div><span>岗位实训</span><span>' + (training.started ? '已浏览 ' + training.visited + ' / ' + training.total + ' 个环节（含答案与复盘）' : '尚未开始') + '</span></div>';
     h += '<div><span>累计答题</span><span>' + qs.attempts + ' 次（正确率 ' + (qs.attempts ? qs.accuracy + '%' : '—') + '）</span></div>';
     h += '<div><span>待复习错题</span><span>' + qs.wrong + ' 道</span></div>';
     h += '<div><span>连续学习</span><span>' + (st.meta.streak || 0) + ' 天</span></div>';
@@ -32,7 +34,7 @@
     h += '<button class="btn sm" id="btn-reset" style="border-color:var(--bad);color:var(--bad)">' + icon('trash', 14) + '清空所有数据</button>';
     h += '</div></div>';
     h += '<div class="callout warn" style="margin-top:24px"><div class="ct">' + icon('spark', 13) + '提醒</div>' +
-      '无痕模式或浏览器清理站点数据都会让记录消失。重要的笔记请导出到本地，或用浏览器账号同步。</div>';
+      '无痕模式或浏览器清理站点数据都会让记录消失。课程、笔记和实训记录请导出 JSON 保存，浏览器账号同步不能替代本站备份。</div>';
     return h;
   };
 
@@ -86,7 +88,7 @@
     if (file) file.addEventListener('change', function () { if (file.files[0]) doImport(file.files[0]); });
 
     if (reset) reset.addEventListener('click', function () {
-      var body = '<p style="font-size:13.5px">这会清空进度、笔记、答题记录与模拟结果，且无法撤销。确定吗？</p>' +
+      var body = '<p style="font-size:13.5px">这会清空进度、笔记、答题记录、模拟订单与岗位实训（含书面复盘），且无法撤销。确定吗？</p>' +
         '<div class="row" style="justify-content:flex-end;margin-top:18px;gap:8px">' +
         '<button class="btn sm" data-close>取消</button><button class="btn sm" id="do-reset" style="background:var(--bad);border-color:var(--bad);color:#fff">确认清空</button></div>';
       ui.modal({ title: '清空所有数据', body: body, onMount: function (box) {

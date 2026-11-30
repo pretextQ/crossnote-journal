@@ -20,6 +20,7 @@
           P.moduleList(modules.slice(0, 3)) + '</section>' +
         '<section aria-labelledby="home-tools"><div class="home-section-head"><h2 id="home-tools">速查与工具</h2></div>' +
           '<ul class="resource-list">' +
+            resourceLink('/training', '三天岗位实训', '接手一款商品，练巡检、广告、定价和运营复盘') +
             resourceLink('/practice?mode=interview', '面试实练', '用样例数据练核算、广告复盘和口述答题') +
             resourceLink('/glossary', '术语词典', '查广告、物流、结算等业务术语') +
             resourceLink('/compare', '对比速查', '并排看平台、物流和广告方案') +

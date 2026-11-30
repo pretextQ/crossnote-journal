@@ -19,6 +19,7 @@
     r.add('/glossary', page(P.glossary, P.bindGlossary));
     r.add('/compare', page(P.compare));
     r.add('/practice', page(P.practice, P.bindPractice));
+    r.add('/training', page(P.training));
     r.add('/calc', page(P.calc, P.bindCalc));
     r.add('/sim', page(P.sim, P.bindSim));
     r.add('/notes', page(P.notes, P.bindNotes));

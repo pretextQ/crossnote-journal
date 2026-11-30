@@ -55,6 +55,8 @@
     html += '<div class="section-head"><div><h2>课程进度</h2></div>' +
       '<a class="btn sm" href="#/courses">全部 ' + modules.length + ' 个模块 →</a></div>';
     html += P.moduleList(modules, true);
+    var training = global.__TRAINING.summary(st.training);
+    html += '<div class="training-report card"><h2>岗位实训</h2><p>' + (training.started ? '已浏览 ' + training.visited + ' / ' + training.total + ' 个环节 · 上次停在 ' + esc(training.label) : '把课程中的知识带进三天模拟工作。') + '</p><a class="btn sm" href="#/training">' + (training.started ? '继续实训' : '了解实训') + '</a></div>';
 
     html += '<p class="muted" style="margin-top:30px;font-size:11.5px">本站为纯静态站点，所有学习记录只保存在你自己的浏览器本地。</p>';
     return html;

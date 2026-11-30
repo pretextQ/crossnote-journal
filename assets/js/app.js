@@ -11,6 +11,7 @@
     { path: '/glossary', label: '术语词典', icon: 'book' },
     { path: '/compare', label: '对比速查', icon: 'swap' },
     { path: '/practice', label: '练习与复习', icon: 'check' },
+    { path: '/training', label: '岗位实训', icon: 'cart' },
     { path: '/calc', label: '利润与定价计算', icon: 'calc', section: '工具' },
     { path: '/sim', label: '模拟订单', icon: 'cart' },
     { path: '/progress', label: '我的学习进度', icon: 'check2', section: '我的记录' },
@@ -18,7 +19,7 @@
     { path: '/backup', label: '数据与备份', icon: 'data' }
   ];
 
-  var primaryPaths = ['/', '/courses'];
+  var primaryPaths = ['/', '/courses', '/training'];
 
   function buildShell() {
     var root = global.document.getElementById('app');
