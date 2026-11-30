@@ -4,7 +4,11 @@
   var ui = CJ.ui, store = CJ.store;
   var esc = ui.esc, icon = ui.icon;
   var P = (CJ.pages = CJ.pages || {});
-  var courseLevels = P.courseLevels = ['入门', '进阶', '实战'];
+  var courseStages = P.courseStages = [
+    { level: '入门', title: '认识订单与平台', summary: '看懂跨境模式、开店门槛和日常运营。' },
+    { level: '进阶', title: '选品、上架与运营', summary: '从市场调研走到商品页、广告和物流。' },
+    { level: '实战', title: '定价、合规与售后', summary: '算清成本利润，处理结算、合规和售后。' }
+  ];
 
   P.courseLevelHref = function (level) { return '#/courses' + (level === 'all' ? '' : '?level=' + encodeURIComponent(level)); };
 
@@ -96,28 +100,29 @@
   P.courses = function (params, query) {
     var level = query.level || 'all';
     var list = mods();
+    var levels = courseStages.map(function (stage) { return stage.level; });
     var ov = store.overall();
     var action = P.courseAction(ov);
     var html = '<header class="course-intro"><div class="course-intro-copy"><h1>学习中心</h1>' +
-      '<p class="lead">' + ov.modules + ' 个模块，' + ov.total + ' 节课</p></div>' +
+      '<p class="lead">从跨境基础学起，按阶段掌握选品、上架、广告、定价和履约。也可以直接选你需要的模块。</p></div>' +
       '<div class="course-resume"><a class="course-progress" href="#/progress"><span>我的学习进度</span>' +
       '<strong>' + ov.done + ' / ' + ov.total + ' 课时' + icon('arrow', 14) + '</strong></a>' +
       '<progress class="course-meter" aria-label="已完成课时" value="' + ov.done + '" max="' + (ov.total || 1) + '"></progress>' +
       (ov.total ? '<a class="btn primary" href="' + esc(action.href) + '">' + action.label + ' ' + icon('arrow', 16) + '</a>' : '') + '</div></header>';
     html += '<nav class="filters course-filters" aria-label="按课程阶段筛选">';
-    ['all'].concat(courseLevels).forEach(function (lv) {
+    ['all'].concat(levels).forEach(function (lv) {
       var on = lv === level;
       html += '<a class="chip' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' href="' +
         P.courseLevelHref(lv) + '">' + (lv === 'all' ? '全部' : lv) + '</a>';
     });
     html += '</nav>';
     var groups = '';
-    (level === 'all' ? courseLevels : [level]).forEach(function (stage) {
+    (level === 'all' ? levels : [level]).forEach(function (stage) {
       var modules = list.filter(function (m) { return m.level === stage; });
       if (modules.length) groups += courseGroup(stage, modules);
     });
     if (level === 'all') {
-      var other = list.filter(function (m) { return courseLevels.indexOf(m.level) === -1; });
+      var other = list.filter(function (m) { return levels.indexOf(m.level) === -1; });
       if (other.length) groups += courseGroup('其他模块', other);
     }
     return html + (groups || '<div class="empty"><p>这个难度还没有模块。</p><a class="btn" href="#/courses">查看全部课程</a></div>');
