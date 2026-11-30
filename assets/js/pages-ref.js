@@ -40,12 +40,10 @@
     });
     return keys;
   }
-  function itemHTML(g, showStage) {
-    return '<div class="gitem">' +
-      '<div class="spread"><span class="term">' + esc(g.term) + '</span>' +
-      '<span class="tag">' + esc(showStage ? stageOf(g.level || 1).key : (g.tag || '')) + '</span></div>' +
+  function itemHTML(g) {
+    return '<div class="gitem"><div class="gterm"><span class="term">' + esc(g.term) + '</span>' +
       (g.en ? '<div class="en">' + esc(g.en) + '</div>' : '') +
-      '<div class="def">' + esc(g.def) + '</div></div>';
+      '</div><div class="def">' + esc(g.def) + '</div></div>';
   }
 
   P.glossary = function (params, query) {
@@ -88,7 +86,7 @@
     });
     html += '</div></div>';
 
-    html += '<div id="glist"></div>';
+    html += '<div id="glist" aria-live="polite"></div>';
     html += '<div class="empty" id="gempty" style="display:none"><div class="big">·</div><p>没有匹配的词条。</p></div>';
 
     // 上下层导航
@@ -96,8 +94,8 @@
     var next = stage < STAGES.length ? STAGES[stage] : null;
     if (!q) {
       html += '<div class="gnav">';
-      html += prev ? '<a class="btn sm" href="#/glossary?stage=' + prev.n + '">← 第' + prev.n + '层 · ' + esc(prev.title) + '</a>' : '<span></span>';
-      html += next ? '<a class="btn sm primary" href="#/glossary?stage=' + next.n + '">第' + next.n + '层 · ' + esc(next.title) + ' →</a>' : '<span></span>';
+      html += prev ? '<a class="btn sm" href="#/glossary?stage=' + prev.n + '">第' + prev.n + '层 · ' + esc(prev.title) + '</a>' : '<span></span>';
+      html += next ? '<a class="btn sm primary" href="#/glossary?stage=' + next.n + '">第' + next.n + '层 · ' + esc(next.title) + '</a>' : '<span></span>';
       html += '</div>';
     }
     return html;
@@ -136,7 +134,7 @@
             if (!inStage.length) return;
             pieces.push('<section class="gsec"><div class="gsec-head"><h2>第' + s.n + '层 · ' + esc(s.title) + '</h2>' +
               '<span class="gsec-meta">' + s.key + '　' + inStage.length + ' 条</span></div>' +
-              '<div class="glist">' + inStage.map(function (g) { return itemHTML(g, true); }).join('') + '</div></section>');
+              '<div class="glist">' + inStage.map(function (g) { return itemHTML(g); }).join('') + '</div></section>');
           });
         }
       } else {
@@ -152,11 +150,11 @@
           pieces.push('');
         } else {
           keys.forEach(function (t) {
-            pieces.push('<div class="gsub" style="margin-top:16px">' +
-              '<div class="gsub-head" style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px">' +
-              '<span style="font-family:var(--serif);font-size:14px;font-weight:600">' + esc(t) + '</span>' +
-              '<span style="font-size:11px;color:var(--ink-3);letter-spacing:.04em">' + map[t].length + ' 个</span></div>' +
-              '<div class="glist">' + map[t].map(function (g) { return itemHTML(g, false); }).join('') + '</div></div>');
+            pieces.push('<div class="gsub">' +
+              '<div class="gsub-head">' +
+              '<strong>' + esc(t) + '</strong>' +
+              '<span>' + map[t].length + ' 个</span></div>' +
+              '<div class="glist">' + map[t].map(function (g) { return itemHTML(g); }).join('') + '</div></div>');
           });
         }
       }
@@ -188,7 +186,7 @@
     html += '</div>';
     var g = groups.filter(function (x) { return x.id === active; })[0] || groups[0];
     if (!g) return html + '<div class="empty"><div class="big">·</div><p>还没有对比数据。</p></div>';
-    html += '<p class="muted" style="font-size:12.5px;margin-bottom:12px">' + esc(g.desc) + '</p>';
+    html += '<p class="muted" style="font-size:13px;margin-bottom:12px">' + esc(g.desc) + '</p>';
     html += '<div class="compare-table" tabindex="0" role="region" aria-label="' + esc(g.title) + '">' +
       '<table class="ctable"><thead><tr>' + g.head.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
     g.rows.forEach(function (r) {
@@ -211,11 +209,11 @@
     function paint() {
       var q = input.value.trim().toLowerCase();
       if (!q) {
-        resultsEl.innerHTML = '<p class="muted" style="font-size:12px">试试「选品」「ACOS」「毛利」…　按 Esc 关闭</p>';
+        resultsEl.innerHTML = '<p class="muted" style="font-size:13px">试试「选品」「ACOS」「毛利」…　按 Esc 关闭</p>';
         return;
       }
       var hits = idx.filter(function (it) { return (it.text || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
-      if (!hits.length) { resultsEl.innerHTML = '<p class="muted" style="font-size:12.5px">没有找到，换个词试试。</p>'; return; }
+      if (!hits.length) { resultsEl.innerHTML = '<p class="muted" style="font-size:13px">没有找到，换个词试试。</p>'; return; }
       resultsEl.innerHTML = hits.map(function (it, i) {
         return '<a class="sr" href="' + it.href + '" data-sr><span class="t">' + esc(it.title) + '</span><span class="d">' + esc(it.kind) + ' · ' + esc(it.desc || '') + '</span></a>';
       }).join('');

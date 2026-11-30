@@ -6,28 +6,26 @@
   var siteTitle = 'PretextQ · 跨境电商实务手册';
 
   var NAV = [
-    { path: '/', label: '首页', icon: 'home' },
-    { path: '/courses', label: '学习中心', icon: 'grid', section: '课程与练习' },
-    { path: '/glossary', label: '术语词典', icon: 'book' },
-    { path: '/compare', label: '对比速查', icon: 'swap' },
-    { path: '/practice', label: '练习与复习', icon: 'check' },
-    { path: '/training', label: '岗位实训', icon: 'cart' },
-    { path: '/calc', label: '利润与定价计算', icon: 'calc', section: '工具' },
-    { path: '/sim', label: '模拟订单', icon: 'cart' },
-    { path: '/progress', label: '我的学习进度', icon: 'check2', section: '我的记录' },
-    { path: '/notes', label: '笔记与回顾', icon: 'note' },
-    { path: '/backup', label: '数据与备份', icon: 'data' }
+    { path: '/', label: '首页' },
+    { path: '/courses', label: '学习中心', section: '课程与练习' },
+    { path: '/glossary', label: '术语词典' },
+    { path: '/compare', label: '对比速查' },
+    { path: '/practice', label: '练习与复习' },
+    { path: '/training', label: '岗位实训' },
+    { path: '/calc', label: '利润与定价计算', section: '工具' },
+    { path: '/sim', label: '模拟订单' },
+    { path: '/progress', label: '我的学习进度', section: '我的记录' },
+    { path: '/notes', label: '笔记与回顾' },
+    { path: '/backup', label: '数据与备份' }
   ];
-
-  var primaryPaths = ['/', '/courses', '/training'];
 
   function buildShell() {
     var root = global.document.getElementById('app');
     root.innerHTML = [
+      '<a class="skip-link" href="#main">跳到正文</a>',
       '<header class="masthead" id="masthead">',
       '  <div class="masthead-inner">',
       '    <a class="brand" href="#/" aria-label="PretextQ · 跨境电商实务手册首页"><span>PretextQ</span><span class="brand-caption">跨境电商实务手册</span></a>',
-      '    <nav class="primary-nav" id="primary-nav" aria-label="主要导航"></nav>',
       '    <div class="masthead-actions">',
       '      <button class="top-search" id="search-btn" type="button" aria-label="搜索站内内容">' + icon('search', 17) + '<span>搜索</span><kbd>Ctrl K</kbd></button>',
       '      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="打开站点目录" aria-controls="sidebar" aria-expanded="false">' + icon('menu', 21) + '</button>',
@@ -65,17 +63,9 @@
       var active = cur === item.path;
       html += '<a class="nav-item' + (active ? ' active' : '') + '" href="#' + item.path + '"' +
         (active ? ' aria-current="' + (route.path === item.path ? 'page' : 'location') + '"' : '') + '>' +
-        '<span class="ico">' + icon(item.icon, 17) + '</span><span>' + item.label + '</span></a>';
+        '<span>' + item.label + '</span></a>';
     });
     nav.innerHTML = html;
-
-    global.document.getElementById('primary-nav').innerHTML = primaryPaths.map(function (path) {
-      var item = NAV.find(function (entry) { return entry.path === path; });
-      var active = cur === path;
-      return '<a href="#' + path + '"' +
-        (active ? ' class="active" aria-current="' + (route.path === path ? 'page' : 'location') + '"' : '') +
-        '>' + item.label + '</a>';
-    }).join('');
   }
 
   function findLessonMeta(lid) {
@@ -102,7 +92,6 @@
     if (moduleMeta) title = moduleMeta.title;
     if (key === '/practice' && route.query.mode === 'interview') title = '跨境电商运营面试实练';
     global.document.title = key === '/' ? siteTitle : title + ' · PretextQ';
-    global.document.getElementById('app').classList.toggle('is-public', key === '/');
     var el = global.document.getElementById('crumbs');
     var separator = '<span aria-hidden="true">/</span>';
     if (lessonMeta || moduleMeta) {
@@ -121,6 +110,11 @@
     var masthead = global.document.getElementById('masthead');
     var main = global.document.getElementById('main');
     var sidebar = global.document.getElementById('sidebar');
+    global.document.querySelector('.skip-link').addEventListener('click', function (e) {
+      e.preventDefault();
+      main.focus();
+      main.scrollIntoView({ block: 'start' });
+    });
     function setDrawer(open, focusTarget) {
       global.document.body.classList.toggle('drawer-open', open);
       menu.setAttribute('aria-expanded', String(open));
@@ -159,6 +153,12 @@
     global.document.addEventListener('keydown', function (e) {
       if (menu.getAttribute('aria-expanded') === 'true') {
         if (e.key === 'Escape') setDrawer(false, menu);
+        if (e.key === 'Tab') {
+          var controls = sidebar.querySelectorAll('a[href], button');
+          var first = controls[0], last = controls[controls.length - 1];
+          if (e.shiftKey && global.document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && global.document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
         return;
       }
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); CJ.pages.openSearch(); }

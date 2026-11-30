@@ -80,7 +80,7 @@
       var grade = s.score >= 85 ? 'A' : s.score >= 70 ? 'B' : s.score >= 55 ? 'C' : 'D';
       h += '<h1 style="margin:12px 0">最终评分 ' + grade + '</h1>';
       h += '<p class="lead">总分 ' + s.score + ' / 100　累计现金 ' + (s.cash >= 0 ? '+' : '') + s.cash + ' 美元　客户信任 ' + s.trust + ' / 100</p>';
-      h += '<div class="callout"><div class="ct">' + icon('spark', 13) + '复盘</div>' + verdict(s) + '</div>';
+      h += '<div class="callout"><div class="ct">' + '复盘</div>' + verdict(s) + '</div>';
       h += '<div class="row" style="margin-top:18px;flex-wrap:wrap">';
       h += '<button class="btn primary" id="sim-reset">再走一遍</button>';
       h += '<a class="btn" href="#/calc">去算真实成本</a>';
@@ -99,14 +99,14 @@
     }
     h += '</div>';
     h += '<aside class="sim-side">';
-    h += '<div class="card" style="padding:15px"><h4 style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">当前状态</h4>';
+    h += '<div class="card" style="padding:15px"><h4 style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">当前状态</h4>';
     h += '<div class="kv"><span>评分</span><b>' + s.score + '</b></div>';
     h += '<div class="kv"><span>现金</span><b>' + (s.cash >= 0 ? '+' : '') + s.cash + ' USD</b></div>';
     h += '<div class="kv"><span>信任</span><b>' + s.trust + '</b></div>';
     h += '<div class="bar" style="margin-top:10px"><i style="width:' + Math.round(s.step / 6 * 100) + '%"></i></div>';
     h += '</div>';
-    h += '<div class="card" style="padding:15px"><h4 style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">操作记录</h4>';
-    if (!s.log.length) h += '<p class="muted" style="font-size:12px;margin:0">还没有选择。</p>';
+    h += '<div class="card" style="padding:15px"><h4 style="font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px">操作记录</h4>';
+    if (!s.log.length) h += '<p class="muted" style="font-size:13px;margin:0">还没有选择。</p>';
     else {
       h += '<ul class="sim-log">';
       s.log.slice().reverse().forEach(function (x) { h += '<li class="' + (x.bad ? 'bad' : '') + '">' + esc(x.text) + '</li>'; });

@@ -3348,8 +3348,8 @@ var APP = {
         '<header class="app-top">' +
           '<div class="app-brand"><a class="site-back" href="../../index.html#/training">PretextQ <span>返回手册</span></a>' +
             '<span class="app-name">三天岗位实训</span></div>' +
-          '<nav class="app-days">' + dayHtml + '</nav>' +
-          '<nav class="app-steps">' + stepsHtml + '</nav>' +
+          '<nav class="app-days" aria-label="实训天数">' + dayHtml + '</nav>' +
+          '<nav class="app-steps" aria-label="当天任务">' + stepsHtml + '</nav>' +
           '<div class="app-right">' +
             '<div class="modesw">' +
               '<span class="modesw-pill" style="transform:translateX(' + (vmIdx * 100) + '%)"></span>' +
@@ -3357,7 +3357,7 @@ var APP = {
               '<button class="' + (vm === 'real' ? 'on' : '') + '" onclick="APP.setViewMode(\'real\')">独立模式</button>' +
               '<button class="' + (vm === 'review' ? 'on' : '') + '" onclick="APP.setViewMode(\'review\')">复习模式</button>' +
             '</div>' +
-            '<button class="app-book" onclick="APP.openBook()">\uD83D\uDCD6 知识手册 <b>' + this.learned.length + '</b></button>' +
+            '<button class="app-book" onclick="APP.openBook()">知识手册 <b>' + this.learned.length + '</b></button>' +
           '</div>' +
         '</header>' +
         '<main class="app-main" id="training-main"><p class="training-context">教学模拟 · 商品、数据及后台界面为虚构；费率与门槛按题设练习。</p>' + step.render() + trainingResources(step.id) + '</main>' +

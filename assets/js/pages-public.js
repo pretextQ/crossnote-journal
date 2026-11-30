@@ -1,55 +1,49 @@
 (function (global) {
   'use strict';
   var CJ = global.CJ;
-  var icon = CJ.ui.icon, esc = CJ.ui.esc;
+  var esc = CJ.ui.esc;
   var P = (CJ.pages = CJ.pages || {});
 
   P.home = function () {
     var course = CJ.store.overall();
     var action = P.courseAction(course);
-    var secondary = action.href === '#/courses'
-      ? '<a class="home-secondary" href="#/progress">查看学习进度</a>'
-      : '<a class="home-secondary" href="#/courses">查看课程目录</a>';
+    var modules = global.__MODULES || [];
+    var next = CJ.store.nextLesson();
     return '<div class="home-page">' +
-      '<section class="home-intro" aria-labelledby="home-title">' +
-        '<div><h1 id="home-title">跟着一笔订单，<br>学跨境电商<span>。</span></h1>' +
-        '<p class="home-summary">' + course.total + ' 节课拆解跨境业务流程，配套练习、利润计算和订单模拟。</p>' +
-        '<div class="home-actions"><a class="btn home-start" href="' + esc(action.href) + '">' + action.label + ' ' + icon('arrow', 18) + '</a>' +
-        secondary + '</div></div>' +
-        '<section class="home-order" aria-labelledby="home-order-title"><h2 id="home-order-title">一笔出口订单的流程</h2>' +
-        '<ol class="home-order-steps">' +
-          orderStep('01–02', '选品', '上架') + orderStep('03–04', '广告', '定价') + orderStep('05–06', '物流', '售后') +
-        '</ol></section>' +
-      '</section>' +
-      '<section class="home-section" aria-labelledby="home-courses"><div class="home-section-head"><h2 id="home-courses">学习路线</h2>' +
-        '<a class="home-section-link" href="#/courses">全部 ' + course.modules + ' 个模块 ' + icon('arrow', 16) + '</a></div>' +
-        '<ul class="home-stages">' + P.courseStages.map(stageLink).join('') + '</ul></section>' +
-      '<section class="home-section" aria-labelledby="home-tools"><div class="home-section-head"><h2 id="home-tools">实训、速查与工具</h2></div>' +
-        '<ul class="resource-list">' +
-          resourceLink('/training', '三天岗位实训', '接手一款商品，练巡检、广告、定价和运营复盘', 'cart') +
-          resourceLink('/practice?mode=interview', '面试实练', '用样例数据练核算、广告复盘和口述答题', 'note') +
-          resourceLink('/calc', '利润与定价计算', '测算净利与盈亏平衡价', 'calc') +
-          resourceLink('/sim', '模拟订单', '练习从询盘到售后的六个决策', 'check2') +
-          resourceLink('/glossary', '术语词典', '查广告、物流、结算等业务术语', 'book') +
-          resourceLink('/compare', '对比速查', '并排看平台、物流和广告方案', 'swap') +
-        '</ul></section>' +
-    '</div>';
+      '<header class="home-intro"><p class="home-edition">课程 · 实训 · 业务参考</p>' +
+        '<h1>跨境电商实务手册</h1>' +
+        '<p class="home-summary">从一笔出口订单学起，了解选品、上架、广告、定价、物流与售后。</p>' +
+        '<div class="home-actions"><a class="btn primary" href="' + esc(action.href) + '">' + action.label + '</a>' +
+          '<span>' + course.modules + ' 个模块 · ' + course.total + ' 节课</span></div>' +
+      '</header>' +
+      '<div class="home-index"><section aria-labelledby="home-courses">' +
+        '<div class="home-section-head"><h2 id="home-courses">课程目录</h2><a class="text-link" href="#/courses">查看学习中心</a></div>' +
+        P.courseStages.map(function (stage) {
+          var list = modules.filter(function (m) { return m.level === stage.level; });
+          return '<section class="home-chapter"><h3>' + esc(stage.level) + '<span>' + esc(stage.title) + '</span></h3>' +
+            '<ul>' + list.map(function (m) {
+              return '<li><a href="#/module/' + m.id + '"><span class="home-module-name">' + esc(m.title) +
+                '</span><span class="home-module-meta">' + m.lessons.length + ' 课</span></a></li>';
+            }).join('') + '</ul></section>';
+        }).join('') + '</section>' +
+        '<aside class="home-aside" aria-label="学习工具">' +
+          '<section><h2>在情境中练习</h2><ul class="resource-list">' +
+            resourceLink('/training', '三天岗位实训', '接手一款商品，练巡检、广告、定价和复盘。') +
+            resourceLink('/practice?mode=interview', '面试实练', '成本核算、运营判断与口述答题。') +
+            resourceLink('/sim', '模拟订单', '走过从询盘到售后的六个决策。') +
+          '</ul></section>' +
+          '<section><h2>查阅与核算</h2><ul class="resource-list">' +
+            resourceLink('/glossary', '术语词典', '查广告、物流、结算等业务术语。') +
+            resourceLink('/compare', '对比速查', '并排看平台、物流和广告方案。') +
+            resourceLink('/calc', '利润与定价计算', '算清单件净利与盈亏平衡价。') +
+          '</ul></section>' +
+          '<section class="home-record"><h2>我的学习</h2><p>已完成 ' + course.done + ' / ' + course.total + ' 课时</p>' +
+            (course.done && next ? '<p class="home-next">下次阅读 · ' + esc(next.lesson.title) + '</p>' : '') +
+            '<a class="text-link" href="#/progress">查看学习记录</a></section>' +
+        '</aside></div></div>';
   };
 
-  function orderStep(number, start, end) {
-    return '<li><span class="home-order-number" aria-hidden="true">' + number + '</span><span>' +
-      start + ' ' + icon('arrow', 16) + ' ' + end + '</span></li>';
-  }
-
-  function stageLink(stage) {
-    return '<li><a class="home-stage" href="' + P.courseLevelHref(stage.level) + '">' +
-      '<span class="home-stage-level">' + esc(stage.level) + '</span>' +
-      '<strong>' + esc(stage.title) + '</strong><span class="home-stage-summary">' + esc(stage.summary) + '</span>' +
-      '<span class="home-stage-link">查看课程 ' + icon('arrow', 16) + '</span></a></li>';
-  }
-
-  function resourceLink(path, title, description, symbol) {
-    return '<li><a class="resource-entry" href="#' + path + '">' + icon(symbol, 19) +
-      '<span><b>' + title + '</b><span>' + description + '</span></span>' + icon('arrow', 16) + '</a></li>';
+  function resourceLink(path, title, description) {
+    return '<li><a class="resource-entry" href="#' + path + '"><strong>' + title + '</strong><span>' + description + '</span></a></li>';
   }
 })(window);

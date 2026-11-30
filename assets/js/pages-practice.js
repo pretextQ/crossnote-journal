@@ -42,32 +42,22 @@
     var total = bank().length;
     var h = '<h1>练习与复习</h1>';
     h += '<p class="lead">先做题发现盲点，再回课程补。错题会自动进错题本，答对一次才算过关。</p>';
-    h += '<a class="btn" href="#/practice?mode=interview">开始面试实练 ' + icon('arrow', 15) + '</a>';
-    h += ' <a class="btn primary" href="#/training">进入岗位实训</a>';
-    h += '<div class="cols-3" style="margin-top:22px">';
-    h += '<div class="card" style="padding:18px"><div class="tag sage">题库</div><h3 style="margin:10px 0 6px">' + total + ' 道题</h3>' +
-      '<p class="muted" style="font-size:12.5px;margin:0 0 14px">覆盖九个模块，每题都有解析。</p>' +
-      '<a class="btn sm primary" href="#/practice?mode=quiz">开始随机练习</a></div>';
-    h += '<div class="card" style="padding:18px"><div class="tag clay">错题本</div><h3 style="margin:10px 0 6px">' + stats.wrong + ' 道待复习</h3>' +
-      '<p class="muted" style="font-size:12.5px;margin:0 0 14px">答错过的题会一直留在这里，直到答对。</p>';
-    if (stats.wrong) h += '<a class="btn sm" href="#/practice?mode=wrong">去复习错题</a>';
-    else h += '<span class="btn sm" style="opacity:.5;cursor:default">暂无错题</span>';
-    h += '</div>';
-    h += '<div class="card" style="padding:18px"><div class="tag blue">成绩</div><h3 style="margin:10px 0 6px">' + (stats.attempts ? stats.accuracy + '%' : '—') + '</h3>' +
-      '<p class="muted" style="font-size:12.5px;margin:0">累计作答 ' + stats.attempts + ' 次，答对 ' + stats.correct + ' 次。</p></div>';
-    h += '</div>';
-
-    h += '<div class="section-head"><h2>按模块练习</h2><span class="hint">每题 4 个选项，选完立刻看解析</span></div>';
-    h += '<div class="modules">';
+    h += '<div class="practice-start"><section><h2>随机练习</h2>' +
+      '<p>从 ' + total + ' 道题中抽取一组，每题都有解析。</p>' +
+      '<a class="btn primary" href="#/practice?mode=quiz">开始练习</a></section>' +
+      '<section><h2>错题复习</h2><p>' + (stats.wrong ? stats.wrong + ' 道题等待复习，答对后移出错题本。' : '目前没有待复习错题。答错的题会自动保存在这里。') + '</p>' +
+      (stats.wrong ? '<a class="btn" href="#/practice?mode=wrong">复习 ' + stats.wrong + ' 道错题</a>' : '<a class="text-link" href="#/courses">回课程查阅</a>') +
+      '</section></div>';
+    h += '<p class="practice-record">累计作答 ' + stats.attempts + ' 次 · 答对 ' + stats.correct + ' 次 · 正确率 ' +
+      (stats.attempts ? stats.accuracy + '%' : '—') + '</p>';
+    h += '<div class="section-head"><h2>按模块练习</h2><span class="hint">选完即可查看解析</span></div><ul class="practice-modules">';
     mods().forEach(function (m) {
       var n = bank().filter(function (q) { return q.moduleId === m.id; }).length;
-      h += '<a class="mcard" href="#/practice?module=' + m.id + '" style="min-height:130px;padding-bottom:0">';
-      h += '<div class="mcard-top"><span class="mcard-no">' + esc(m.no) + '</span><span class="tag">' + n + ' 题</span></div>';
-      h += '<h3 style="font-size:14.5px">' + esc(m.title) + '</h3>';
-      h += '<p class="desc" style="min-height:0;font-size:12px">' + esc(m.subtitle) + '</p>';
-      h += '<div class="mcard-foot"><span>开始练习</span><span class="go">' + icon('arrow', 12) + '</span></div></a>';
+      h += '<li><a class="practice-module" href="#/practice?module=' + m.id + '">' +
+        '<span class="module-no">' + esc(m.no) + '</span><strong>' + esc(m.title) + '</strong><small>' + n + ' 题</small></a></li>';
     });
-    h += '</div>';
+    h += '</ul><div class="practice-extra"><a class="text-link" href="#/practice?mode=interview">面试实练</a>' +
+      '<a class="text-link" href="#/training">三天岗位实训</a></div>';
     return h;
   };
 
@@ -100,9 +90,9 @@
     });
     h += '</div>';
     h += '<div class="explain" id="explain" role="status"></div>';
-    h += '<div class="row" style="justify-content:space-between;margin-top:18px">';
-    h += '<span class="muted" style="font-size:11.5px">' + icon('spark', 12) + (s.mode === 'wrong' ? ' 答对后移出待复习列表' : ' 答错会自动进入错题本') + '</span>';
-    h += '<button class="btn primary" id="next-btn" disabled>' + (s.i + 1 >= s.list.length ? '看结果' : '下一题') + ' →</button>';
+    h += '<div class="quiz-footer">';
+    h += '<span class="muted">' + (s.mode === 'wrong' ? ' 答对后移出待复习列表' : ' 答错会自动进入错题本') + '</span>';
+    h += '<button class="btn primary" id="next-btn" disabled>' + (s.i + 1 >= s.list.length ? '看结果' : '下一题') + '</button>';
     h += '</div></div></div>';
     return h;
   }
@@ -160,8 +150,8 @@
     if (q) notes = notes.filter(function (n) { return (n.text || '').toLowerCase().indexOf(q) >= 0; });
     var h = '<h1>笔记与回顾</h1>';
     h += '<p class="lead">在课时页随手记下的理解、疑问和待办，都汇总在这里。</p>';
-    h += '<div class="gsearch" style="margin-top:20px"><input class="input" id="nq" placeholder="搜索笔记…" value="' + esc(query.q || '') + '">' +
-      '<span class="muted" style="font-size:12px;margin-left:auto">共 ' + st.notes.length + ' 条</span></div>';
+    h += '<div class="gsearch" style="margin-top:20px"><input class="input" id="nq" aria-label="搜索笔记" placeholder="搜索笔记…" value="' + esc(query.q || '') + '">' +
+      '<span class="muted" style="font-size:13px;margin-left:auto">共 ' + st.notes.length + ' 条</span></div>';
     if (!notes.length) {
       h += '<div class="empty"><div class="big">✎</div><p>' + (st.notes.length ? '没有匹配的笔记。' : '还没有笔记。去任意课时页点「写一条笔记」。') + '</p></div>';
     } else {
@@ -171,9 +161,9 @@
           var f = findLessonById(n.lessonId);
           if (f) src = '<a class="src" href="#/lesson/' + n.lessonId + '">' + esc(f.module.no + ' · ' + f.lesson.title) + '</a>';
         }
-        h += '<div class="note-item"><div class="nh"><div>' + (src || '<span class="muted" style="font-size:11px">随手记</span>') +
-          '<div class="muted" style="font-size:11px">' + ui.fmtDateTime(n.createdAt) + '</div></div>' +
-          '<button class="icon-btn" data-del="' + esc(n.id) + '">' + icon('trash', 14) + '</button></div>' +
+        h += '<div class="note-item"><div class="nh"><div>' + (src || '<span class="muted" style="font-size:13px">随手记</span>') +
+          '<div class="muted" style="font-size:13px">' + ui.fmtDateTime(n.createdAt) + '</div></div>' +
+          '<button class="icon-btn" aria-label="删除笔记" data-del="' + esc(n.id) + '">' + icon('trash', 14) + '</button></div>' +
           '<div class="txt">' + esc(n.text) + '</div></div>';
       });
     }

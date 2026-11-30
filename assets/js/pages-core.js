@@ -38,42 +38,31 @@
     var next = store.nextLesson();
     var modules = mods();
     var doneToday = Object.keys(st.lessons).filter(function (k) {
+      if (!st.lessons[k].done) return false;
       var d = new Date(st.lessons[k].at);
       var t = new Date();
       return d.toDateString() === t.toDateString();
     }).length;
 
-    var html = '<section class="hero">';
-    html += '<div class="hero-main"><h1>我的学习进度</h1>';
-    html += '<p class="lead">查看此浏览器里的课时完成情况和练习成绩，接着上次的进度继续学。</p>';
-    html += '<div class="hero-actions">';
-    if (next) {
-      html += '<a class="btn primary" href="#/lesson/' + next.lesson.id + '">' + (ov.done ? '再读一课' : '继续学习') + ' ' + icon('arrow', 15) + '</a>';
-    }
-    html += '<a class="btn" href="#/courses">浏览全部模块</a>';
-    html += '</div>';
-    if (next) html += '<p class="muted" style="margin-top:14px;font-size:12px">下一课：<b>' + esc(next.module.title) + '</b> · ' + esc(next.lesson.title) + '</p>';
-    html += '</div>';
-
-    html += '<aside class="hero-panel">';
-    html += '<div class="kicker">学习进度</div>';
-    html += '<div class="row" style="gap:16px"><div class="ring" style="--p:' + ov.pct + '"><span>' + ov.pct + '%</span></div>';
-    html += '<div><div style="font-family:var(--serif);font-size:19px">' + ov.done + ' / ' + ov.total + ' 课时</div>' +
-      '<div class="muted" style="font-size:11.5px">已完成课时</div></div></div>';
-    html += '<div style="border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:9px">';
-    html += '<div class="stat-row"><span class="stat-lbl">连续学习</span><span class="stat-num">' + (st.meta.streak || 0) + '</span></div>';
-    html += '<div class="stat-row"><span class="stat-lbl">今日完成</span><span class="stat-num">' + doneToday + '</span></div>';
-    html += '<div class="stat-row"><span class="stat-lbl">答题正确率</span><span class="stat-num">' + (qs.attempts ? qs.accuracy + '%' : '—') + '</span></div>';
-    html += '<div class="stat-row"><span class="stat-lbl">待复习错题</span><span class="stat-num">' + qs.wrong + '</span></div>';
-    html += '</div></aside></section>';
-
-    html += '<div class="section-head"><div><h2>课程进度</h2></div>' +
-      '<a class="btn sm" href="#/courses">全部 ' + modules.length + ' 个模块 →</a></div>';
+    var action = P.courseAction(ov);
+    var html = '<header><h1>我的学习进度</h1>' +
+      '<p class="lead">查看课时完成情况和练习成绩，接着上次的进度继续学。</p></header>';
+    html += '<dl class="record-stats">' +
+      '<div class="record-stat"><dt>已完成课时</dt><dd>' + ov.done + '<span> / ' + ov.total + '</span></dd></div>' +
+      '<div class="record-stat"><dt>连续学习</dt><dd>' + (st.meta.streak || 0) + '<span> 天</span></dd></div>' +
+      '<div class="record-stat"><dt>今日完成</dt><dd>' + doneToday + '<span> 课时</span></dd></div>' +
+      '<div class="record-stat"><dt>答题正确率</dt><dd>' + (qs.attempts ? qs.accuracy + '%' : '—') + '</dd></div></dl>';
+    html += '<div class="resume-line"><div><h2>' + (next ? '接着读下一课' : '课程已全部完成') + '</h2>' +
+      (next ? '<p>' + esc(next.module.title) + ' · ' + esc(next.lesson.title) + '</p>' : '') +
+      '</div><a class="btn primary" href="' + esc(action.href) + '">' + action.label + '</a></div>';
+    html += '<div class="section-head"><h2>课程进度</h2><a class="text-link" href="#/courses">浏览全部模块</a></div>';
     html += moduleList(modules, true);
     var training = global.__TRAINING.summary(st.training);
-    html += '<div class="training-report card"><h2>岗位实训</h2><p>' + (training.started ? '已浏览 ' + training.visited + ' / ' + training.total + ' 个环节 · 上次停在 ' + esc(training.label) : '把课程中的知识带进三天模拟工作。') + '</p><a class="btn sm" href="#/training">' + (training.started ? '继续实训' : '了解实训') + '</a></div>';
-
-    html += '<p class="muted" style="margin-top:30px;font-size:11.5px">本站为纯静态站点，所有学习记录只保存在你自己的浏览器本地。</p>';
+    html += '<section class="training-report card"><h2>岗位实训</h2><p>' +
+      (training.started ? '已浏览 ' + training.visited + ' / ' + training.total + ' 个环节 · 上次停在 ' + esc(training.label) : '把课程中的知识带进三天模拟工作。') +
+      '</p><div class="row wrap"><a class="text-link" href="#/training">' + (training.started ? '继续实训' : '了解实训') +
+      '</a><a class="text-link" href="#/practice?mode=wrong">待复习错题 ' + qs.wrong + ' 道</a></div></section>';
+    html += '<p class="record-note">学习记录保存在此浏览器中，可在<a class="text-link" href="#/backup">数据与备份</a>中导出。</p>';
     return html;
   };
 
@@ -87,7 +76,7 @@
         '<span class="module-no" aria-label="模块 ' + esc(m.no) + '">' + esc(m.no) + '</span>' +
         '<span class="module-copy"><strong>' + esc(m.title) + '</strong><span>' + esc(m.subtitle) + '</span></span>' +
         '<span class="module-meta"><span>' + (showLevel ? esc(m.level) + ' · ' : '') + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' + progress + '</span>' +
-        icon('arrow', 16) + '</a></li>';
+        '</a></li>';
     }).join('') + '</ul>';
   }
 
@@ -106,9 +95,9 @@
     var html = '<header class="course-intro"><div class="course-intro-copy"><h1>学习中心</h1>' +
       '<p class="lead">从跨境基础学起，按阶段掌握选品、上架、广告、定价和履约。也可以直接选你需要的模块。</p></div>' +
       '<div class="course-resume"><a class="course-progress" href="#/progress"><span>我的学习进度</span>' +
-      '<strong>' + ov.done + ' / ' + ov.total + ' 课时' + icon('arrow', 14) + '</strong></a>' +
+      '<strong>' + ov.done + ' / ' + ov.total + ' 课时</strong></a>' +
       '<progress class="course-meter" aria-label="已完成课时" value="' + ov.done + '" max="' + (ov.total || 1) + '"></progress>' +
-      (ov.total ? '<a class="btn primary" href="' + esc(action.href) + '">' + action.label + ' ' + icon('arrow', 16) + '</a>' : '') + '</div></header>';
+      (ov.total ? '<a class="btn primary" href="' + esc(action.href) + '">' + action.label + '</a>' : '') + '</div></header>';
     html += '<nav class="filters course-filters" aria-label="按课程阶段筛选">';
     ['all'].concat(levels).forEach(function (lv) {
       var on = lv === level;
@@ -153,14 +142,14 @@
       html += '<span class="module-no"' + (done ? ' aria-label="已完成"' : '') + '>' + (done ? '✓' : String(i + 1).padStart(2, '0')) + '</span>';
       html += '<span class="module-copy"><strong>' + esc(l.title) + '</strong>';
       html += '<span>' + l.minutes + ' 分钟 · ' + esc(l.summary) + '</span></span>';
-      html += icon('arrow', 16) + '</a></li>';
+      html += '</a></li>';
     });
     html += '</ol></div></div>';
 
     html += '<div class="divider" style="margin:28px 0"></div>';
     html += '<div class="spread">';
-    html += prev ? '<a class="btn sm" href="#/module/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<span></span>';
-    html += nextM ? '<a class="btn sm" href="#/module/' + nextM.id + '">' + esc(nextM.title) + ' →</a>' : '<span></span>';
+    html += prev ? '<a class="btn sm" href="#/module/' + prev.id + '">' + esc(prev.title) + '</a>' : '<span></span>';
+    html += nextM ? '<a class="btn sm" href="#/module/' + nextM.id + '">' + esc(nextM.title) + '</a>' : '<span></span>';
     html += '</div>';
     return html;
   };
@@ -239,15 +228,15 @@
     h += '<button class="btn ghost sm" id="btn-note">' + icon('note', 14) + '写一条笔记</button>';
     h += '</div>';
     h += '<div class="row">';
-    if (prev) h += '<a class="btn sm ghost" href="#/lesson/' + prev.id + '">← 上一课</a>';
-    if (nextInModule) h += '<a class="btn sm" href="#/lesson/' + nextInModule.id + '">下一课 →</a>';
-    else if (nextModule) h += '<a class="btn sm" href="#/module/' + nextModule.id + '">进入模块 ' + esc(nextModule.no) + ' →</a>';
+    if (prev) h += '<a class="btn sm ghost" href="#/lesson/' + prev.id + '">上一课</a>';
+    if (nextInModule) h += '<a class="btn sm" href="#/lesson/' + nextInModule.id + '">下一课</a>';
+    else if (nextModule) h += '<a class="btn sm" href="#/module/' + nextModule.id + '">进入模块 ' + esc(nextModule.no) + '</a>';
     h += '</div></div>';
 
     if (notes.length) {
       h += '<div style="margin-top:22px"><h3 style="font-size:14px;margin-bottom:10px">本课笔记</h3>';
       notes.forEach(function (n) {
-        h += '<div class="note-item"><div class="nh"><span class="muted" style="font-size:11px">' + ui.relTime(n.createdAt) + '</span>' +
+        h += '<div class="note-item"><div class="nh"><span class="muted" style="font-size:13px">' + ui.relTime(n.createdAt) + '</span>' +
           '<button class="icon-btn" data-del-note="' + esc(n.id) + '" aria-label="删除">' + icon('trash', 14) + '</button></div>' +
           '<div class="txt">' + esc(n.text) + '</div></div>';
       });
@@ -260,7 +249,7 @@
     h += '<div class="rail-card"><h2>本课要点</h2><ul class="kp">' + (l.keyPoints || []).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
     h += '<div class="rail-card">';
     var qCount = (global.__QUIZ || []).filter(function (q) { return q.moduleId === m.id; }).length;
-    h += '<h2>模块练习</h2><a class="btn sm" href="#/practice?module=' + m.id + '">做 ' + qCount + ' 道练习题 ' + icon('arrow', 14) + '</a></div>';
+    h += '<h2>模块练习</h2><a class="btn sm" href="#/practice?module=' + m.id + '">做 ' + qCount + ' 道练习题 </a></div>';
     h += '</aside></div>';
     return h;
   };
@@ -282,8 +271,8 @@
     });
     var nb = root.querySelector('#btn-note');
     if (nb) nb.addEventListener('click', function () {
-      var body = '<p class="muted" style="font-size:12.5px;margin:0 0 12px">笔记只存在本机浏览器，导出备份时才离开设备。</p>' +
-        '<textarea class="input" id="note-text" placeholder="写下你的理解、疑问，或要落地的动作…"></textarea>' +
+      var body = '<p class="muted" style="font-size:13px;margin:0 0 12px">笔记只存在本机浏览器，导出备份时才离开设备。</p>' +
+        '<textarea class="input" id="note-text" aria-label="课时笔记" placeholder="写下你的理解、疑问，或要落地的动作…"></textarea>' +
         '<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="note-save">保存笔记</button></div>';
       ui.modal({ eyebrow: '课时笔记', title: found.lesson.title, body: body, onMount: function (box) {
         box.querySelector('#note-save').addEventListener('click', function () {

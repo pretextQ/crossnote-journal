@@ -10,7 +10,7 @@
     var ov = store.overall();
     var qs = store.quizStats();
     var h = '<h1>数据与备份</h1>';
-    h += '<p class="lead">本站没有服务器，进度、笔记、答题记录都存在这个浏览器的 localStorage 里。换设备或清缓存前，记得导出。</p>';
+    h += '<p class="lead">进度、笔记、答题与实训记录保存在此浏览器中。换设备或清缓存前，请先导出备份。</p>';
     h += '<div class="cols-2" style="margin-top:22px;align-items:start">';
     h += '<div class="card" style="padding:20px"><h3 style="font-size:14px;margin-bottom:12px">当前数据</h3><div class="kv-list">';
     h += '<div><span>已完成课时</span><span>' + ov.done + ' / ' + ov.total + '</span></div>';
@@ -27,13 +27,13 @@
     h += '<button class="btn sm" id="btn-copy">复制到剪贴板</button>';
     h += '</div></div>';
     h += '<div class="card" style="padding:20px"><h3 style="font-size:14px;margin-bottom:12px">导入与重置</h3>';
-    h += '<div class="dropzone" id="drop">把导出的 .json 文件拖到这里，或点击选择</div>';
+    h += '<button type="button" class="dropzone" id="drop">把导出的 .json 文件拖到这里，或点击选择</button>';
     h += '<input type="file" id="file" accept="application/json,.json" style="display:none">';
     h += '<div class="divider"></div>';
-    h += '<p class="muted" style="font-size:12px">导入会覆盖当前全部记录，建议先导出一份做备份。</p>';
+    h += '<p class="muted" style="font-size:13px">导入会覆盖当前全部记录，建议先导出一份做备份。</p>';
     h += '<button class="btn sm" id="btn-reset" style="border-color:var(--bad);color:var(--bad)">' + icon('trash', 14) + '清空所有数据</button>';
     h += '</div></div>';
-    h += '<div class="callout warn" style="margin-top:24px"><div class="ct">' + icon('spark', 13) + '提醒</div>' +
+    h += '<div class="callout warn" style="margin-top:24px"><div class="ct">' + '提醒</div>' +
       '无痕模式或浏览器清理站点数据都会让记录消失。课程、笔记和实训记录请导出 JSON 保存，浏览器账号同步不能替代本站备份。</div>';
     return h;
   };

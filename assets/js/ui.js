@@ -63,26 +63,45 @@
 
   /* modal */
   var openModal = null;
+  var modalTrigger = null;
+  var modalBackground = [];
   function modal(opts) {
     closeModal();
+    modalTrigger = doc.activeElement;
     var mask = h('<div class="modal-mask"></div>');
-    var box = h('<div class="modal" role="dialog" aria-modal="true"></div>');
+    var box = h('<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(opts.title || '对话框') + '"></div>');
     box.innerHTML = '<div class="modal-head"><div><div class="eyebrow">' + esc(opts.eyebrow || '') + '</div><h2>' + esc(opts.title || '') + '</h2></div>' +
       '<button class="icon-btn" data-close aria-label="关闭">' + icon('close') + '</button></div>' + (opts.body || '');
     mask.appendChild(box);
     doc.body.appendChild(mask);
+    modalBackground = Array.from(doc.body.children).filter(function (el) { return el !== mask && !el.inert; });
+    modalBackground.forEach(function (el) { el.inert = true; });
     openModal = mask;
     mask.addEventListener('click', function (e) {
       if (e.target === mask || e.target.closest('[data-close]')) closeModal();
     });
     doc.addEventListener('keydown', escClose);
+    box.querySelector('[data-close]').focus();
     if (opts.onMount) opts.onMount(box);
     return box;
   }
-  function escClose(e) { if (e.key === 'Escape') closeModal(); }
+  function escClose(e) {
+    if (e.key === 'Escape') closeModal();
+    if (e.key !== 'Tab' || !openModal) return;
+    var controls = Array.from(openModal.querySelectorAll('a[href], button, input, textarea, select')).filter(function (el) {
+      return !el.disabled && el.getClientRects().length;
+    });
+    var first = controls[0], last = controls[controls.length - 1];
+    if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
   function closeModal() {
     if (openModal && openModal.parentNode) openModal.parentNode.removeChild(openModal);
     openModal = null;
+    modalBackground.forEach(function (el) { el.inert = false; });
+    modalBackground = [];
+    if (modalTrigger && modalTrigger.isConnected) modalTrigger.focus();
+    modalTrigger = null;
     doc.removeEventListener('keydown', escClose);
   }
 
