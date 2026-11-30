@@ -4,7 +4,7 @@
 
 [查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses)
 
-本地可直接双击 `index.html`，无需构建或安装依赖。GitHub Actions 部署时会把应用脚本和内容合并到一个带版本号的文件中，避免浏览器混用不同版本的脚本。
+本地可直接双击 `index.html`，无需构建或安装依赖。GitHub Actions 部署时会合并应用脚本和内容，并为脚本、样式及其共享主题生成基于内容的版本号，避免页面更新后浏览器仍加载旧样式。
 
 ![网站首页](docs/images/home.jpg)
 
