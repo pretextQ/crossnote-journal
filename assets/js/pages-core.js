@@ -4,6 +4,21 @@
   var ui = CJ.ui, store = CJ.store;
   var esc = ui.esc, icon = ui.icon;
   var P = (CJ.pages = CJ.pages || {});
+  var courseStages = P.courseStages = [
+    { level: '入门', title: '认识订单与平台', summary: '看懂跨境模式、开店门槛和日常运营。' },
+    { level: '进阶', title: '选品、上架与运营', summary: '从市场调研走到商品页、广告和物流。' },
+    { level: '实战', title: '定价、合规与售后', summary: '算清成本利润，处理结算、合规和售后。' }
+  ];
+
+  P.courseLevelHref = function (level) { return '#/courses' + (level === 'all' ? '' : '?level=' + encodeURIComponent(level)); };
+
+  P.courseAction = function (overall) {
+    var next = store.nextLesson();
+    if (next) return { href: '#/lesson/' + next.lesson.id, label: overall.done ? '继续学习' : '开始第一课' };
+    var first = mods().find(function (m) { return m.lessons && m.lessons.length; });
+    if (first) return { href: '#/lesson/' + first.lessons[0].id, label: '从第一课复习' };
+    return { href: '#/courses', label: '浏览课程' };
+  };
 
   function mods() { return global.__MODULES || []; }
   function findModule(id) { return mods().filter(function (m) { return m.id === id; })[0]; }
@@ -54,7 +69,7 @@
 
     html += '<div class="section-head"><div><h2>课程进度</h2></div>' +
       '<a class="btn sm" href="#/courses">全部 ' + modules.length + ' 个模块 →</a></div>';
-    html += P.moduleList(modules, true);
+    html += moduleList(modules, true);
     var training = global.__TRAINING.summary(st.training);
     html += '<div class="training-report card"><h2>岗位实训</h2><p>' + (training.started ? '已浏览 ' + training.visited + ' / ' + training.total + ' 个环节 · 上次停在 ' + esc(training.label) : '把课程中的知识带进三天模拟工作。') + '</p><a class="btn sm" href="#/training">' + (training.started ? '继续实训' : '了解实训') + '</a></div>';
 
@@ -62,39 +77,55 @@
     return html;
   };
 
-  P.moduleList = function (modules, showProgress) {
+  function moduleList(modules, showLevel) {
     return '<ul class="modules">' + modules.map(function (m) {
       var s = store.moduleStats(m);
-      var progress = showProgress
-        ? '<span class="' + (s.pct === 100 ? 'module-complete' : '') + '">' + (s.pct === 100 ? '已完成' : '已完成 ' + s.done + '/' + s.total) + '</span>'
-        : '';
+      var complete = s.pct === 100;
+      var progress = '<span class="module-status' + (complete ? ' module-complete' : '') + '">' +
+        (complete ? icon('check', 13) + ' 已完成' : '已完成 ' + s.done + ' / ' + s.total) + '</span>';
       return '<li><a class="module-entry" href="#/module/' + m.id + '">' +
         '<span class="module-no" aria-label="模块 ' + esc(m.no) + '">' + esc(m.no) + '</span>' +
         '<span class="module-copy"><strong>' + esc(m.title) + '</strong><span>' + esc(m.subtitle) + '</span></span>' +
-        '<span class="module-meta"><span>' + esc(m.level) + ' · ' + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' + progress + '</span>' +
+        '<span class="module-meta"><span>' + (showLevel ? esc(m.level) + ' · ' : '') + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' + progress + '</span>' +
         icon('arrow', 16) + '</a></li>';
     }).join('') + '</ul>';
-  };
+  }
+
+  function courseGroup(label, modules) {
+    return '<section class="course-group"><h2>' + esc(label) + ' <span>' + modules.length + ' 个模块</span></h2>' +
+      moduleList(modules, false) + '</section>';
+  }
 
   /* ================= 学习中心 ================= */
   P.courses = function (params, query) {
     var level = query.level || 'all';
     var list = mods();
-    var levels = ['all', '入门', '进阶', '实战'];
+    var levels = courseStages.map(function (stage) { return stage.level; });
     var ov = store.overall();
-    var html = '<header class="course-intro"><h1>学习中心</h1>';
-    html += '<p class="lead">从一笔出口订单开始，按业务环节学选品、上架、广告、定价和履约。也可以直接选一个模块读。</p></header>';
-    html += '<div class="filters course-filters">';
-    levels.forEach(function (lv) {
+    var action = P.courseAction(ov);
+    var html = '<header class="course-intro"><div class="course-intro-copy"><h1>学习中心</h1>' +
+      '<p class="lead">从跨境基础学起，按阶段掌握选品、上架、广告、定价和履约。也可以直接选你需要的模块。</p></div>' +
+      '<div class="course-resume"><a class="course-progress" href="#/progress"><span>我的学习进度</span>' +
+      '<strong>' + ov.done + ' / ' + ov.total + ' 课时' + icon('arrow', 14) + '</strong></a>' +
+      '<progress class="course-meter" aria-label="已完成课时" value="' + ov.done + '" max="' + (ov.total || 1) + '"></progress>' +
+      (ov.total ? '<a class="btn primary" href="' + esc(action.href) + '">' + action.label + ' ' + icon('arrow', 16) + '</a>' : '') + '</div></header>';
+    html += '<nav class="filters course-filters" aria-label="按课程阶段筛选">';
+    ['all'].concat(levels).forEach(function (lv) {
       var on = lv === level;
-      html += '<a class="chip' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' href="#/courses' +
-        (lv === 'all' ? '' : '?level=' + encodeURIComponent(lv)) + '">' + (lv === 'all' ? '全部' : lv) + '</a>';
+      html += '<a class="chip' + (on ? ' on' : '') + '"' + (on ? ' aria-current="true"' : '') + ' href="' +
+        P.courseLevelHref(lv) + '">' + (lv === 'all' ? '全部' : lv) + '</a>';
     });
-    html += '<a class="course-progress" href="#/progress">' + ov.done + '/' + ov.total + ' 课时已完成 ' + icon('arrow', 14) + '</a>';
-    html += '</div>';
-    var shown = list.filter(function (m) { return level === 'all' || m.level === level; });
-    html += shown.length ? P.moduleList(shown, true) : '<div class="empty"><p>这个难度还没有模块。</p></div>';
-    return html;
+    html += '</nav>';
+    var groups = '';
+    (level === 'all' ? levels : [level]).forEach(function (stage) {
+      var modules = list.filter(function (m) { return m.level === stage; });
+      if (modules.length) groups += courseGroup(stage, modules);
+    });
+    if (level === 'all') {
+      var other = list.filter(function (m) { return levels.indexOf(m.level) === -1; });
+      if (other.length) groups += courseGroup('其他模块', other);
+    }
+    return html + (groups || '<div class="empty"><p>这个难度还没有模块。</p><a class="btn" href="#/courses">查看全部课程</a></div>');
   };
 
   /* ================= 模块详情 ================= */
@@ -104,13 +135,12 @@
     var s = store.moduleStats(m);
     var idx = mods().indexOf(m);
     var prev = mods()[idx - 1], nextM = mods()[idx + 1];
-    var html = '<div class="eyebrow">模块 ' + esc(m.no) + '</div>';
-    html += '<h1 style="margin:9px 0 10px">' + esc(m.title) + '</h1>';
+    var html = '<header class="module-header"><h1>' + esc(m.title) + '</h1>';
     html += '<p class="lead">' + esc(m.intro) + '</p>';
-    html += '<div class="row wrap" style="margin:16px 0 4px"><span class="tag sage">' + esc(m.level) + '</span>' +
-      '<span class="tag">' + (m.lessons || []).length + ' 节课</span><span class="tag">约 ' + m.minutes + ' 分钟</span>' +
-      '<span class="tag">进度 ' + s.done + '/' + s.total + '</span></div>';
-    html += '<div class="bar" style="margin:14px 0 26px;max-width:320px"><i style="width:' + s.pct + '%"></i></div>';
+    html += '<div class="module-facts"><span class="tag sage">模块 ' + esc(m.no) + ' · ' + esc(m.level) + '</span>' +
+      '<span>' + s.total + ' 节课 · 约 ' + m.minutes + ' 分钟</span>' +
+      '<span>已完成 ' + s.done + ' / ' + s.total + '</span></div>';
+    html += '<progress class="course-meter" aria-label="已完成本模块课时" value="' + s.done + '" max="' + (s.total || 1) + '"></progress></header>';
 
     html += '<div class="module-outline">';
     html += '<div><h2>学完你能</h2><ul class="kp">';
@@ -177,6 +207,10 @@
     }).join('') + '</ul>';
   }
 
+  function lessonDoneLabel(done) {
+    return icon('check2', 15) + (done ? '已完成，点击撤销' : '标记本课已学完');
+  }
+
   P.lesson = function (params) {
     var found = findLesson(params.lid);
     if (!found) return '<div class="empty"><div class="big">·</div><p>找不到这一课。</p></div>';
@@ -191,20 +225,17 @@
 
     var body = (l.sections || []).map(sectionHTML).join('');
     var toc = lessonToc(l.sections || []);
-    var titleDivider = l.title.indexOf('：');
-    var title = titleDivider === -1 ? esc(l.title) :
-      '<span>' + esc(l.title.slice(0, titleDivider + 1)) + '</span><span>' + esc(l.title.slice(titleDivider + 1)) + '</span>';
-
     var h = '<div class="reader"><article>';
-    h += '<div class="lesson-head"><div class="eyebrow">模块 ' + esc(m.no) + ' · 第 ' + (li + 1) + ' 课 · 约 ' + l.minutes + ' 分钟</div>';
-    h += '<h1>' + title + '</h1>';
-    h += '<p>' + esc(l.summary) + '</p></div>';
+    h += '<header class="lesson-head"><h1>' + esc(l.title) + '</h1>';
+    h += '<div class="lesson-meta"><span>模块 ' + esc(m.no) + ' · 第 ' + (li + 1) + ' 课</span><span>约 ' + l.minutes + ' 分钟</span>' +
+      '<span class="lesson-meta-done"' + (done ? '' : ' hidden') + '>' + icon('check', 13) + ' 已学完</span></div>';
+    h += '<p>' + esc(l.summary) + '</p></header>';
     if (toc) h += '<details class="lesson-mobile-toc"><summary>本课目录</summary>' + toc + '</details>';
     h += '<div class="lesson-body" id="lesson-body">' + body + '</div>';
 
     h += '<div class="lesson-foot">';
     h += '<div class="row wrap">';
-    h += '<button class="btn ' + (done ? 'sage' : 'primary') + '" id="btn-done">' + icon('check2', 15) + (done ? '已完成，点击撤销' : '标记本课已学完') + '</button>';
+    h += '<button class="btn ' + (done ? 'sage' : 'primary') + '" id="btn-done" type="button">' + lessonDoneLabel(done) + '</button>';
     h += '<button class="btn ghost sm" id="btn-note">' + icon('note', 14) + '写一条笔记</button>';
     h += '</div>';
     h += '<div class="row">';
@@ -240,10 +271,14 @@
     if (!found) return;
     var lid = found.lesson.id;
     var btn = root.querySelector('#btn-done');
+    var status = root.querySelector('.lesson-meta-done');
     if (btn) btn.addEventListener('click', function () {
       var nowDone = store.toggleDone(lid);
+      btn.classList.toggle('sage', nowDone);
+      btn.classList.toggle('primary', !nowDone);
+      btn.innerHTML = lessonDoneLabel(nowDone);
+      if (status) status.hidden = !nowDone;
       ui.toast(nowDone ? '已标记完成 · 继续保持' : '已撤销完成标记');
-      CJ.router.render();
     });
     var nb = root.querySelector('#btn-note');
     if (nb) nb.addEventListener('click', function () {
