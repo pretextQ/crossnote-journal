@@ -48,7 +48,7 @@
 .record-note { color: var(--ink-3); font-size: .8125rem; margin-top: 30px; }
 
 /* Long-form reader */
-.reader { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: clamp(32px, 4vw, 64px); align-items: start; }
+.reader { display: grid; grid-template-columns: minmax(0, 720px) 216px; gap: clamp(32px, 4vw, 56px); align-items: start; }
 .reader article { min-width: 0; width: 100%; max-width: 720px; }
 .lesson-head { padding-bottom: 26px; margin-bottom: 30px; border-bottom: 1px solid var(--line-2); }
 .lesson-head h1 { font-family: var(--serif); font-size: clamp(1.875rem, 2.6vw, 2.375rem); line-height: 1.55; font-weight: 600; margin-bottom: 16px; }
@@ -57,7 +57,7 @@
 .lesson-head p { margin: 16px 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.9; }
 .lesson-body { font-size: 1.0625rem; line-height: 1.95; overflow-wrap: anywhere; }
 .lesson-body p { margin: 0 0 22px; }
-.lesson-body h2 { font-size: 1.25rem; margin: 40px 0 16px; scroll-margin-top: calc(var(--topbar) + 24px); }
+.lesson-body h2 { font-size: 1.25rem; margin: 40px 0 16px; }
 .lesson-body > h2:first-child { margin-top: 0; }
 .lesson-body ul, .lesson-body ol { padding-left: 1.5em; margin: 0 0 22px; }
 .lesson-body li { margin: 8px 0; }
@@ -77,19 +77,19 @@
 .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 9px; color: var(--accent); font: .8125rem var(--mono); }
 .steps li b { display: block; }
 .steps li span { color: var(--ink-2); font-size: .9375rem; }
+.lesson-recap { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.lesson-recap ul { margin: 12px 0 0; padding-left: 1.3em; color: var(--ink-2); }
+.lesson-recap li + li { margin-top: 8px; }
+.lesson-recap li::marker { color: var(--sage-2); }
+.lesson-practice { margin: 20px 0 0; }
 .lesson-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--line); padding-top: 24px; margin-top: 40px; }
 .lesson-foot .row { flex-wrap: wrap; }
-.rail { position: sticky; top: calc(var(--topbar) + 32px); max-height: calc(100dvh - var(--topbar) - 64px); overflow: auto; padding-left: 22px; border-left: 1px solid var(--line); }
-.rail-card + .rail-card { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
-.rail-card h2 { font-size: .8125rem; margin-bottom: 12px; }
+.lesson-toc { padding-left: 20px; border-left: 1px solid var(--line); }
+.lesson-toc h2 { font-size: .875rem; margin-bottom: 8px; }
 .toc { list-style: none; padding: 0; margin: 0; }
-.toc button { display: block; width: 100%; padding: 6px 0; text-align: left; border: 0; background: transparent; color: var(--ink-3); font-size: .8125rem; line-height: 1.65; }
-.toc button:hover, .toc button[aria-current] { color: var(--accent); }
-.toc button[aria-current] { font-weight: 600; }
-.lesson-mobile-toc { display: none; }
-.kp { padding-left: 1.1em; margin: 0; font-size: .875rem; color: var(--ink-2); }
-.kp li { padding-block: 4px; }
-.kp li::marker { color: var(--sage-2); }
+.toc button { display: block; width: 100%; min-height: 34px; padding: 6px 0; text-align: left; border: 0; background: transparent; color: var(--ink-2); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.toc button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.lesson-toc-inline { display: none; }
 
 /* Dictionary: terms and definitions share a stable reading axis. */
 .gstage { display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin: 30px 0 24px; }
@@ -229,14 +229,16 @@
 .training-guide p { font-size: .875rem; color: var(--ink-3); line-height: 1.9; }
 .training-guide a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 
-@media (max-width: 1200px) and (min-width: 981px), (max-width: 760px) {
-  .reader { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 1201px) and (min-height: 360px) {
+  .lesson-toc { position: sticky; top: calc(var(--topbar) + 24px); }
+}
+@media (max-width: 1200px) {
+  .reader { display: block; }
   .reader article { max-width: 720px; margin: auto; }
-  .reader .rail { position: static; width: 100%; max-width: 720px; max-height: none; margin: auto; padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--line); }
-  .rail-toc { display: none; }
-  .lesson-mobile-toc { display: block; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
-  .lesson-mobile-toc summary { padding: 12px 0; font-size: .875rem; color: var(--accent); cursor: pointer; }
-  .lesson-mobile-toc[open] { padding-bottom: 16px; }
+  .lesson-toc { display: none; }
+  .lesson-toc-inline { display: block; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+  .lesson-toc-inline summary { padding: 12px 0; font-size: .875rem; color: var(--accent); cursor: pointer; }
+  .lesson-toc-inline[open] { padding-bottom: 12px; }
 }
 @media (max-width: 1100px) {
   .calc { gap: 28px; }

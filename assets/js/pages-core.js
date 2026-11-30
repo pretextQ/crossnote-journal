@@ -188,11 +188,15 @@
     }
   }
 
-  function lessonToc(sections) {
-    var headings = sections.map(function (s, i) { return s.type === 'h' ? { title: s.text, index: i } : null; }).filter(Boolean);
+  function lessonToc(sections, hasKeyPoints) {
+    var headings = [];
+    sections.forEach(function (section, index) {
+      if (section.type === 'h') headings.push({ title: section.text, id: 'sec-' + index });
+    });
+    if (hasKeyPoints) headings.push({ title: '本课要点', id: 'lesson-key-points' });
     if (!headings.length) return '';
     return '<ul class="toc">' + headings.map(function (heading) {
-      return '<li><button type="button" data-goto="sec-' + heading.index + '">' + esc(heading.title) + '</button></li>';
+      return '<li><button type="button" data-goto="' + heading.id + '">' + esc(heading.title) + '</button></li>';
     }).join('') + '</ul>';
   }
 
@@ -211,16 +215,24 @@
     var nextModule = mods()[mods().indexOf(m) + 1];
     var done = store.isDone(l.id);
     var notes = store.notesOf(l.id);
+    var keyPoints = l.keyPoints || [];
+    var qCount = (global.__QUIZ || []).filter(function (q) { return q.moduleId === m.id; }).length;
 
     var body = (l.sections || []).map(sectionHTML).join('');
-    var toc = lessonToc(l.sections || []);
+    var toc = lessonToc(l.sections || [], keyPoints.length > 0);
     var h = '<div class="reader"><article>';
     h += '<header class="lesson-head"><h1>' + esc(l.title) + '</h1>';
     h += '<div class="lesson-meta"><span>模块 ' + esc(m.no) + ' · 第 ' + (li + 1) + ' 课</span><span>约 ' + l.minutes + ' 分钟</span>' +
       '<span class="lesson-meta-done"' + (done ? '' : ' hidden') + '>' + icon('check', 13) + ' 已学完</span></div>';
     h += '<p>' + esc(l.summary) + '</p></header>';
-    if (toc) h += '<details class="lesson-mobile-toc"><summary>本课目录</summary>' + toc + '</details>';
+    if (toc) h += '<details class="lesson-toc-inline"><summary>本课目录</summary>' + toc + '</details>';
     h += '<div class="lesson-body" id="lesson-body">' + body + '</div>';
+
+    if (keyPoints.length) {
+      h += '<section class="lesson-recap" aria-labelledby="lesson-key-points"><h2 id="lesson-key-points">本课要点</h2><ul>' +
+        keyPoints.map(function (point) { return '<li>' + esc(point) + '</li>'; }).join('') + '</ul></section>';
+    }
+    h += '<p class="lesson-practice"><a class="text-link" href="#/practice?module=' + m.id + '">做 ' + qCount + ' 道模块练习题</a></p>';
 
     h += '<div class="lesson-foot">';
     h += '<div class="row wrap">';
@@ -244,13 +256,8 @@
     }
     h += '</article>';
 
-    h += '<aside class="rail">';
-    if (toc) h += '<nav class="rail-card rail-toc" aria-label="本课目录"><h2>本课目录</h2>' + toc + '</nav>';
-    h += '<div class="rail-card"><h2>本课要点</h2><ul class="kp">' + (l.keyPoints || []).map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
-    h += '<div class="rail-card">';
-    var qCount = (global.__QUIZ || []).filter(function (q) { return q.moduleId === m.id; }).length;
-    h += '<h2>模块练习</h2><a class="btn sm" href="#/practice?module=' + m.id + '">做 ' + qCount + ' 道练习题 </a></div>';
-    h += '</aside></div>';
+    if (toc) h += '<nav class="lesson-toc" aria-label="本课目录"><h2>本课目录</h2>' + toc + '</nav>';
+    h += '</div>';
     return h;
   };
 
