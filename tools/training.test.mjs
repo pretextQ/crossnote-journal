@@ -79,6 +79,25 @@ test('title drafts, sliders, term reading and reflections survive reloading and 
   assert.equal(restored.APP.maxStep, 0, 'review jump must not pretend sequential completion');
 });
 
+test('review navigation and repeated reloads preserve the sequential unlock point', () => {
+  const initial = runtime();
+  initial.context.APP.go();
+  const review = runtime(initial.storage, '?mode=review', '#d2r').context;
+  review.APP.go();
+  review.APP.jumpTerm('ACOS');
+  review.APP.goTo(review.STEPS.length - 1);
+  assert.equal(review.APP.maxStep, 1);
+
+  const restored = runtime(initial.storage, '?mode=review', '#d3p').context;
+  assert.equal(restored.STEPS[restored.APP.step].id, 'd3p');
+  assert.equal(restored.APP.maxStep, 1);
+  restored.APP.setViewMode('teach');
+  assert.equal(restored.APP.step, 1);
+  assert.equal(restored.APP.allUnlocked(), false);
+  restored.APP.go();
+  assert.equal(restored.APP.maxStep, 2);
+});
+
 test('backup round trip includes training; training saves and resets preserve course notes', () => {
   const { context: c } = runtime();
   c.CJ.store.markDone('m01l1');
@@ -102,6 +121,43 @@ test('saving training merges notes written by another tab', () => {
   b.context.CJ.store.addNote('m01l2', '另一标签页的新笔记');
   a.context.APP.reflect('diagnosis', '有依据的判断');
   assert.equal(a.context.CJ.store.state.notes[0].text, '另一标签页的新笔记');
+});
+
+test('invalid backup data and failed storage writes preserve the current records', () => {
+  const { context: c, storage } = runtime();
+  const store = c.CJ.store;
+  store.addNote('m01l1', '原有笔记');
+  const before = JSON.parse(store.exportJSON()).state;
+  const saved = storage.get('crossborder.cj.v1');
+
+  for (const input of [[], {}, { app: 'other', state: before }, { notes: null }, { notes: [null] },
+    { meta: null }, { quiz: { wrong: { q: { options: null } } } }, { sim: { step: 9 } },
+    { training: { v: 2, step: 2, l2: { quiz: 1 } } }]) {
+    assert.throws(() => store.importJSON(JSON.stringify(input)));
+    assert.deepEqual(JSON.parse(store.exportJSON()).state, before);
+    assert.equal(storage.get('crossborder.cj.v1'), saved);
+  }
+
+  c.localStorage.setItem = () => { throw new Error('quota exceeded'); };
+  assert.throws(() => store.importJSON(JSON.stringify({ notes: [] })), /写入失败/);
+  assert.deepEqual(JSON.parse(store.exportJSON()).state, before);
+  assert.equal(storage.get('crossborder.cj.v1'), saved);
+});
+
+test('a legacy unwrapped backup can still restore notes, wrong answers and an in-progress simulation', () => {
+  const { context: c, storage } = runtime();
+  const store = c.CJ.store;
+  store.addNote('m01l1', '旧备份笔记');
+  store.recordAnswer({ moduleId: 'm01', q: '题目', options: ['甲', '乙'], answer: 0 }, 1, false);
+  store.saveSim({ step: 1, score: 60, cash: 0, trust: 55, done: false, log: [{ text: '第一个选择', bad: false }] });
+  const legacy = JSON.parse(store.exportJSON()).state;
+  delete legacy.training;
+  store.reset();
+  store.importJSON(JSON.stringify(legacy));
+  const restored = runtime(storage).context.CJ.store;
+  assert.equal(restored.state.notes[0].text, '旧备份笔记');
+  assert.equal(restored.wrongList()[0].q, '题目');
+  assert.equal(restored.state.sim.step, 1);
 });
 
 test('reflection text is escaped in reports and blank work earns no reflection completion', () => {

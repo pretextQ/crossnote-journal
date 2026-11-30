@@ -217,7 +217,7 @@
       h += '<div style="margin-top:22px"><h3 style="font-size:14px;margin-bottom:10px">本课笔记</h3>';
       notes.forEach(function (n) {
         h += '<div class="note-item"><div class="nh"><span class="muted" style="font-size:11px">' + ui.relTime(n.createdAt) + '</span>' +
-          '<button class="icon-btn" data-del-note="' + n.id + '" aria-label="删除">' + icon('trash', 14) + '</button></div>' +
+          '<button class="icon-btn" data-del-note="' + esc(n.id) + '" aria-label="删除">' + icon('trash', 14) + '</button></div>' +
           '<div class="txt">' + esc(n.text) + '</div></div>';
       });
       h += '</div>';

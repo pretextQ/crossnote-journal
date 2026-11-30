@@ -798,7 +798,7 @@ function renderL2() {
 
   var reviewBar = (s.stage === 'quiz' && APP.reviewing) ? `
     <div class="reviewbar">
-      <span>知识点题已完成（你当时选了第 ${s.quiz ? s.quiz.toUpperCase() : '\u2014'} 项）</span>
+      <span>知识点题已完成（你当时选了第 ${s.quiz ? escapeTraining(s.quiz.toUpperCase()) : '\u2014'} 项）</span>
       <button class="btn sm" onclick="APP.reviewDecision()">重看题目</button>
       <button class="btn sm primary" onclick="APP.go()">下一关 →</button>
     </div>` : '';
@@ -1191,8 +1191,8 @@ function renderL5() {
   }).join('');
 
   var panel = '';
-  if (s.picked) {
-    var d = DEALS.filter(function (x) { return x.id === s.picked; })[0];
+  var d = DEALS.find(function (x) { return x.id === s.picked; });
+  if (d) {
     if (d.ok) {
       panel = `<div class="fbpanel">
         ${frow(true, '对，现在只有优惠券报得上',
@@ -1420,7 +1420,7 @@ function renderL6() {
         '<td class="tr ' + (r.acos ? (r.acos > 40 ? 'bad' : 'good') : '') + '">' +
           (r.acos ? r.acos + '%' : '\u2014') + '</td>' +
         '<td><button class="tagbtn ' + tagCls + '" ' + (s.submitted ? 'disabled' : '') +
-          ' onclick="APP.l6.cycle(' + i + ')">' + lb + (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
+          ' onclick="APP.l6.cycle(' + i + ')">' + escapeTraining(lb) + (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
         (s.submitted ? '<td class="tl why">' +
           (isRight ? '<b class="good">\u2713 </b>' : '<b class="bad">\u2717 应为「' + r.answer + '」\u00B7</b> ') +
           r.why + '</td>' : '') +
@@ -1948,7 +1948,7 @@ function renderD2Words() {
     return '<tr class="' + (s.submitted ? (isRight ? 'row-ok' : 'row-no') : '') + '">' +
       '<td class="tl name">' + r.w + '</td>' +
       '<td><button class="tagbtn ' + cls + '" ' + (s.submitted ? 'disabled' : '') +
-        ' onclick="APP.d2w.cycle(' + i + ')">' + lb + (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
+        ' onclick="APP.d2w.cycle(' + i + ')">' + escapeTraining(lb) + (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
       (s.submitted ? '<td class="tl why">' + (isRight ? '<b class="good">\u2713 </b>' : '<b class="bad">\u2717 应为「' + r.ans + '」\u00B7</b> ') + r.why + '</td>' : '') +
       '</tr>';
   }).join('');
@@ -2150,7 +2150,7 @@ function renderD2Variation() {
       '<td class="tl"><b>' + r.sku + '</b></td>' +
       '<td class="tl">' + r.name + '</td>' +
       '<td><button class="tagbtn ' + cls + '" ' + (s.submitted ? 'disabled' : '') +
-        ' onclick="APP.d2v.cycle(' + i + ')">' + role + (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
+        ' onclick="APP.d2v.cycle(' + i + ')">' + escapeTraining(role) + (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
       (s.submitted ? '<td class="tl why">' + (isRight ? '<b class="good">\u2713 </b>' : '<b class="bad">\u2717 应为「' + r.ans + '」\u00B7</b> ') + r.why + '</td>' : '') +
       '</tr>';
   }).join('');
@@ -2553,10 +2553,10 @@ function renderD3Types() {
     return '<tr class="' + (s.submitted ? ((tyOk && bdOk) ? 'row-ok' : 'row-no') : '') + '">' +
       '<td class="tl name">' + t.goal + '</td>' +
       '<td><button class="tagbtn ' + (ty === '未选' ? '' : (s.submitted ? (tyOk ? 'up' : 'neg') : 'up')) + '" ' +
-        (s.submitted ? 'disabled' : '') + ' onclick="APP.d3type.cycleType(' + i + ')">' + ty +
+        (s.submitted ? 'disabled' : '') + ' onclick="APP.d3type.cycleType(' + i + ')">' + escapeTraining(ty) +
         (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
       '<td><button class="tagbtn ' + (bd === '未选' ? '' : (s.submitted ? (bdOk ? 'up' : 'neg') : 'down')) + '" ' +
-        (s.submitted ? 'disabled' : '') + ' onclick="APP.d3type.cycleBid(' + i + ')">' + bd +
+        (s.submitted ? 'disabled' : '') + ' onclick="APP.d3type.cycleBid(' + i + ')">' + escapeTraining(bd) +
         (s.submitted ? '' : '<i>\u21BB</i>') + '</button></td>' +
       (s.submitted ? '<td class="tl why">' +
         (tyOk && bdOk ? '<b class="good">\u2713 </b>' : '<b class="bad">\u2717 应为「' + t.type + ' + ' + t.bid + '」\u00B7</b> ') +
@@ -3006,7 +3006,6 @@ var APP = {
   maxStep: 0,
   reviewing: false,
   freeMode: false,
-  unlockedAll: false,
   mode: 'teach',
   learned: [],
   visited: [],
@@ -3037,6 +3036,11 @@ var APP = {
     this.viewMode = vm;
     this.mode = vm === 'teach' ? 'teach' : 'real';   // 复习模式也关掉提示
     this.freeMode = vm === 'review';                 // 复习模式放开跳关
+    if (!this.freeMode && this.step > this.maxStep) {
+      this.step = this.maxStep;
+      this.reviewing = false;
+      window.scrollTo(0, 0);
+    }
     this.render();
   },
 
@@ -3048,7 +3052,6 @@ var APP = {
     if (target > this.maxStep && !this.freeMode) return;   // 复习模式下不设限
     this.reviewing = target < this.step;    // 往回走 = 回看模式（不弹已完成弹窗）
     this.step = target;
-    if (target === STEPS.length - 1) this.unlockedAll = true;
     window.scrollTo(0, 0);
     this.render();
   },
@@ -3058,8 +3061,7 @@ var APP = {
     if (t > STEPS.length - 1) return;
     this.reviewing = false;
     this.step = t;
-    if (t > this.maxStep) this.maxStep = t;
-    if (t === STEPS.length - 1) this.unlockedAll = true;
+    if (!this.freeMode && t > this.maxStep) this.maxStep = t;
     window.scrollTo(0, 0);
     this.render();
   },
@@ -3076,7 +3078,7 @@ var APP = {
   },
 
   /* 走到最后一屏之后，知识手册永久全解锁；复习模式下也全解锁 */
-  allUnlocked: function () { return this.unlockedAll || this.viewMode === 'review'; },
+  allUnlocked: function () { return this.maxStep === STEPS.length - 1 || this.freeMode; },
 
   /* 从知识手册跳到术语出现的那个界面，并高亮几秒 */
   jumpTerm: function (key) {
@@ -3089,9 +3091,9 @@ var APP = {
     var idx = -1;
     for (var i = 0; i < STEPS.length; i++) { if (STEPS[i].id === t.screen) idx = i; }
     if (idx < 0) return;
+    if (!this.freeMode && idx > this.maxStep) { this.toast('先解锁这个环节，或切换到复习模式'); return; }
     this.reviewing = true;              // 别让完成弹窗挡住目标
     this.step = idx;
-    if (idx > this.maxStep) this.maxStep = idx;
     this.render();
 
     var self = this;
@@ -3124,7 +3126,6 @@ var APP = {
     this.maxStep = 0;
     this.reviewing = false;
     this.freeMode = false;
-    this.unlockedAll = false;
     this.viewMode = 'teach';
     this.mode = 'teach';
     this.learned = [];
@@ -3177,7 +3178,6 @@ var APP = {
       reviewing: this.reviewing,
       freeMode: this.freeMode,
       viewMode: this.viewMode,
-      unlockedAll: this.unlockedAll,
       mode: this.mode,
       learned: this.learned.slice(),
       stats: { keywords: this.stats.keywords }
@@ -3208,13 +3208,16 @@ var APP = {
   },
 
   restoreFrom: function (s) {
-    this.step = Math.min(Math.max(0, s.step | 0), STEPS.length - 1);
-    this.maxStep = Math.min(Math.max(this.step, s.maxStep | 0), STEPS.length - 1);
+    this.step = Math.min(Math.max(0, s.step), STEPS.length - 1);
+    this.maxStep = Math.min(Math.max(0, s.maxStep || 0), STEPS.length - 1);
+    this.viewMode = s.viewMode || (s.freeMode ? 'review' : (s.mode === 'real' ? 'real' : 'teach'));
+    this.freeMode = this.viewMode === 'review';
+    this.mode = this.viewMode === 'teach' ? 'teach' : 'real';
     this.reviewing = !!s.reviewing;
-    this.freeMode = !!s.freeMode;
-    this.viewMode = s.viewMode || 'teach';
-    this.mode = s.mode || (this.viewMode === 'teach' ? 'teach' : 'real');
-    this.unlockedAll = !!s.unlockedAll;
+    if (!this.freeMode && this.step > this.maxStep) {
+      this.step = this.maxStep;
+      this.reviewing = false;
+    }
     this.learned = Array.isArray(s.learned) ? s.learned.slice() : [];
     this.learned = this.learned.filter(function (key, i, all) { return TERMS[key] && all.indexOf(key) === i; });
     this.visited = Array.isArray(s.visited) ? s.visited.filter(function (id, i, all) {

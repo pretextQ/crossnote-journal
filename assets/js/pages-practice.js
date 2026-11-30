@@ -20,19 +20,26 @@
   P.practice = function (params, query) {
     var mode = query.mode || '';
     if (mode === 'interview') return P.interview();
-    var stats = store.quizStats();
     var moduleId = query.module || '';
-    var total = bank().length;
+    if (mode === 'wrong') moduleId = '';
+    else if (moduleId) mode = 'quiz';
 
-    if (mode === 'quiz' || moduleId) {
-      var pool = bank().filter(function (q) { return !moduleId || q.moduleId === moduleId; });
-      if (!pool.length) return '<div class="empty"><div class="big">·</div><p>这个模块还没有题。</p></div>';
-      if (!session || session.mode !== mode || session.moduleId !== moduleId || session.done) {
-        session = { list: shuffle(pool).slice(0, Math.min(10, pool.length)), i: 0, picked: null, score: 0, done: false, mode: 'quiz', moduleId: moduleId };
+    if (mode === 'quiz' || mode === 'wrong') {
+      if (!session || session.mode !== mode || session.moduleId !== moduleId) {
+        var wrong = mode === 'wrong';
+        var list = wrong ? store.wrongList() : shuffle(bank().filter(function (q) {
+          return !moduleId || q.moduleId === moduleId;
+        })).slice(0, 10);
+        if (!list.length) return '<div class="empty"><p>' + (wrong ? '没有待复习的错题。' : '这里还没有练习题。') +
+          '</p><a class="btn" href="#/practice">返回练习</a></div>';
+        session = { list: list, i: 0, picked: null, score: 0, done: false, mode: mode, moduleId: moduleId };
       }
       return quizHTML();
     }
 
+    if (session && session.done) session = null;
+    var stats = store.quizStats();
+    var total = bank().length;
     var h = '<h1>练习与复习</h1>';
     h += '<p class="lead">先做题发现盲点，再回课程补。错题会自动进错题本，答对一次才算过关。</p>';
     h += '<a class="btn" href="#/practice?mode=interview">开始面试实练 ' + icon('arrow', 15) + '</a>';
@@ -72,7 +79,9 @@
       h += '<h1 style="margin:14px 0">' + acc + '%</h1>';
       h += '<p class="muted">答对 ' + s.score + ' / ' + s.list.length + ' 题</p>';
       h += '<div class="row" style="justify-content:center;margin-top:20px;flex-wrap:wrap">';
-      h += '<a class="btn primary" href="#/practice?mode=quiz">再来一组</a>';
+      if (s.mode !== 'wrong' || store.quizStats().wrong) {
+        h += '<button class="btn primary" id="quiz-restart">' + (s.mode === 'wrong' ? '继续复习错题' : '再来一组') + '</button>';
+      }
       h += '<a class="btn" href="#/practice">返回练习</a>';
       if (s.moduleId) h += '<a class="btn ghost" href="#/module/' + s.moduleId + '">回模块复习</a>';
       h += '</div></div></div>';
@@ -80,50 +89,65 @@
     }
     var q = s.list[s.i];
     var h = '<div class="quiz-wrap">';
-    h += '<div class="quiz-progress"><span>' + (s.i + 1) + ' / ' + s.list.length + '</span><span class="bar"><i style="width:' + Math.round(s.i / s.list.length * 100) + '%"></i></span><span>' + (s.moduleId ? esc(modName(s.moduleId)) : '随机练习') + '</span></div>';
+    var label = s.mode === 'wrong' ? '错题复习' : (s.moduleId ? esc(modName(s.moduleId)) : '随机练习');
+    h += '<div class="quiz-progress"><span>' + (s.i + 1) + ' / ' + s.list.length + '</span><span class="bar"><i style="width:' + Math.round(s.i / s.list.length * 100) + '%"></i></span><span>' + label + '</span></div>';
     h += '<div class="qcard">';
     h += '<div class="qmeta"><span class="tag">' + esc(modName(q.moduleId)) + '</span><span>·</span><span>单选</span></div>';
     h += '<div class="qtext">' + esc(q.q) + '</div>';
     h += '<div class="opts" id="opts">';
     (q.options || []).forEach(function (op, i) {
-      h += '<div class="opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + esc(op) + '</span></div>';
+      h += '<button type="button" class="opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + esc(op) + '</span></button>';
     });
     h += '</div>';
-    h += '<div class="explain" id="explain"></div>';
+    h += '<div class="explain" id="explain" role="status"></div>';
     h += '<div class="row" style="justify-content:space-between;margin-top:18px">';
-    h += '<span class="muted" style="font-size:11.5px">' + icon('spark', 12) + ' 答错会自动进入错题本</span>';
+    h += '<span class="muted" style="font-size:11.5px">' + icon('spark', 12) + (s.mode === 'wrong' ? ' 答对后移出待复习列表' : ' 答错会自动进入错题本') + '</span>';
     h += '<button class="btn primary" id="next-btn" disabled>' + (s.i + 1 >= s.list.length ? '看结果' : '下一题') + ' →</button>';
     h += '</div></div></div>';
     return h;
   }
 
   P.bindPractice = function (root) {
-    if (!session || session.done) return;
+    var restart = root.querySelector('#quiz-restart');
+    if (restart) restart.addEventListener('click', function () {
+      session = null;
+      CJ.router.render();
+    });
+    var s = session;
+    if (!s || s.done) return;
     var opts = ui.qsa('#opts .opt', root);
     if (!opts.length) return;
-    var q = session.list[session.i];
+    var q = s.list[s.i];
     var explain = root.querySelector('#explain');
     var nextBtn = root.querySelector('#next-btn');
 
-    opts.forEach(function (el) {
+    function showAnswer() {
+      var correct = s.picked === q.answer;
+      opts[q.answer].classList.add('right');
+      if (!correct) opts[s.picked].classList.add('wrong');
+      opts.forEach(function (el) { el.setAttribute('aria-disabled', 'true'); });
+      explain.innerHTML = '<b>' + (correct ? '答对了' : '正确答案：' + String.fromCharCode(65 + q.answer)) + '</b><br>' + esc(q.explain || '');
+      explain.classList.add('on');
+      nextBtn.disabled = false;
+    }
+    if (s.picked !== null) showAnswer();
+
+    opts.forEach(function (el, i) {
       el.addEventListener('click', function () {
-        if (session.picked !== null) return;
-        var i = Number(el.getAttribute('data-i'));
-        session.picked = i;
+        if (s.picked !== null) return;
+        s.picked = i;
         var correct = i === q.answer;
-        if (correct) { session.score += 1; el.classList.add('right'); }
-        else { el.classList.add('wrong'); opts[q.answer].classList.add('right'); }
+        if (correct) s.score += 1;
         store.recordAnswer(q, i, correct);
-        explain.innerHTML = '<b>' + (correct ? '答对了' : '正确答案：' + String.fromCharCode(65 + q.answer)) + '</b><br>' + esc(q.explain || '');
-        explain.classList.add('on');
-        nextBtn.disabled = false;
+        showAnswer();
       });
     });
 
     nextBtn.addEventListener('click', function () {
-      session.picked = null;
-      if (session.i + 1 >= session.list.length) session.done = true;
-      else session.i += 1;
+      if (s.picked === null) return;
+      s.picked = null;
+      if (s.i + 1 >= s.list.length) s.done = true;
+      else s.i += 1;
       CJ.router.render();
     });
   };
@@ -149,7 +173,7 @@
         }
         h += '<div class="note-item"><div class="nh"><div>' + (src || '<span class="muted" style="font-size:11px">随手记</span>') +
           '<div class="muted" style="font-size:11px">' + ui.fmtDateTime(n.createdAt) + '</div></div>' +
-          '<button class="icon-btn" data-del="' + n.id + '">' + icon('trash', 14) + '</button></div>' +
+          '<button class="icon-btn" data-del="' + esc(n.id) + '">' + icon('trash', 14) + '</button></div>' +
           '<div class="txt">' + esc(n.text) + '</div></div>';
       });
     }
