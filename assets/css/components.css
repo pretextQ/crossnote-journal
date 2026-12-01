@@ -204,7 +204,8 @@
 .kv-list > div > :last-child { text-align: right; }
 .dropzone { display: block; width: 100%; border: 1px dashed var(--line-2); background: var(--paper-2); padding: 28px 20px; text-align: center; font-size: .875rem; color: var(--ink-2); }
 .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--sage-soft); }
-.search-box { width: 100%; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line-2); background: transparent; color: var(--ink); font-size: 1rem; }
+.search-box { width: 100%; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--control-line); background: transparent; color: var(--ink); font-size: 1rem; }
+.search-box::placeholder { color: var(--ink-3); opacity: 1; }
 .sr { display: block; padding: 14px 4px; border-bottom: 1px solid var(--line); }
 .sr:hover, .sr:focus { background: var(--sage-soft); }
 .sr .t { display: block; color: var(--accent); font-size: .9375rem; }
