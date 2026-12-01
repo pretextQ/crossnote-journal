@@ -1,10 +1,12 @@
 # PretextQ · 跨境电商实务手册
 
-从一笔出口订单学起，了解选品、上架、广告、定价、物流与售后。配套练习、利润计算器和模拟订单可用来检验学习成果。
+从一笔出口订单学起，了解选品、上架、广告、定价、物流与售后。配套题库、术语词典、利润计算器、模拟订单与三天岗位实训，支持阅读、练习和复盘。
 
-[查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses)
+仓库名为 `crossnote-journal`，站点名称为 PretextQ。项目使用原生 HTML、CSS 和 JavaScript，内容随站点静态发布，学习记录保存在当前浏览器。
 
-本地可直接双击 `index.html`，无需构建或安装依赖。GitHub Actions 部署时会合并应用脚本和内容，并为脚本、样式及其共享主题生成基于内容的版本号，避免页面更新后浏览器仍加载旧样式。
+[查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses) · [岗位实训](https://pretextq.github.io/crossnote-journal/#/training) · [面试实练](https://pretextq.github.io/crossnote-journal/#/practice?mode=interview)
+
+页面采用暖白底色、深绿色品牌色与编辑式排版。首页按入门、进阶和实战展示课程，练习与工具集中在目录下方。课时页在宽屏显示简洁的侧边目录，窄屏使用正文开头的折叠目录，本课要点与模块练习入口位于正文末尾。
 
 ![网站首页](docs/images/home.jpg)
 
@@ -28,71 +30,84 @@
 
 - **术语词典**：119 个词条，第一层是面试必备的 43 个核心词（ACOS、TACoS、CTR、CVR、SP/SB/SD、FBA、保本 ACOS 等），后三层按「基础 → 进阶 → 实战」递进；层内再按商品 / 平台 / 选品 / 广告 / 物流 / 结算 / 合规 / 客服分组，支持跨层搜索。
 - **对比速查**：11 组对比表（平台与载体、物流方式、广告类型、定价策略、收款方式、入驻主体、货源渠道、履约模式、目标市场合规、售后处理、广告预算分配）。
-- **练习与复习**：89 道单题带解析，答错自动进错题本，答对一次才消掉。
+- **练习与复习**：89 道题附解析，支持随机练习、模块练习与错题复习，每轮最多 10 题。答错自动进入错题本，答对后移出。
 - **面试实练**：一道带成本和广告搜索词样表的综合题，以及五道运营情境追问，附口述示范、参考答法和自查要点。
 - **三天岗位实训**：以一款车充为背景，在模拟商品页与广告后台中练巡检、广告、选品定价、Listing 和面试复盘。提供教学、独立和自由复习模式，包含 21 个环节、两道书面复盘及可打印报告。入口为 `#/training`，每关可跳转对应课程。
 - **利润与定价计算**：输入售价、采购、头程、佣金、配送费、广告占比，实时算出净利、净利率、盈亏平衡价与目标定价。
 - **模拟订单**：一笔十件订单的六个决策节点，评分叠加现金与客户信任。
-- **笔记与回顾**：在课时页随手记，汇总在一处。
+- **学习进度**：查看已完成课时、连续学习天数、今日完成量、答题正确率和实训进度，继续下一课。
+- **笔记与回顾**：在课时页记录笔记，按课时汇总并搜索。
 - **数据与备份**：导出 / 导入 JSON，可跨设备迁移。
 
-## 页面预览
+## 从哪里开始
 
-| 学习中心 | 课时阅读 |
-|---|---|
-| ![学习中心](docs/images/courses.jpg) | ![课时阅读](docs/images/lesson.jpg) |
+- **第一次接触跨境电商**：从[第一课](https://pretextq.github.io/crossnote-journal/#/lesson/m01l1)开始，读完一个模块后做对应练习，再回顾错题关联的课时。
+- **准备运营岗位面试**：先查[术语词典](https://pretextq.github.io/crossnote-journal/#/glossary)中的面试必备词，再做面试实练和三天岗位实训，结合解析写下自己的判断依据。
+- **按业务问题查阅**：用顶部搜索定位课时，配合对比速查、利润计算器和模拟订单练习；学习记录可在[数据与备份](https://pretextq.github.io/crossnote-journal/#/backup)中导出。
 
-| 术语词典 | 基础计算 |
-|---|---|
-| ![术语词典](docs/images/glossary.jpg) | ![利润与定价计算](docs/images/calc.jpg) |
+## 阅读与导航
 
-![移动端](docs/images/mobile.jpg)
+![课时阅读](docs/images/lesson.jpg)
+
+- 桌面侧栏提供全站导航，窄屏通过顶部目录按钮展开。
+- 顶部搜索可查找课程、模块、术语和题目，支持 `Ctrl + K` / `Cmd + K` 打开、`Esc` 关闭。
+- 课时目录支持键盘操作与章节跳转，移动端选中章节后自动收起。
+- 表格在窄屏内横向滚动，计算器提供「查看计算结果」与「返回输入」入口。
 
 ## 本地打开
 
-方式一，直接双击：
+浏览站点需要启用 JavaScript 的现代浏览器。本地预览可使用 Python 3 自带的静态服务器；内容校验、测试和打包使用 Node.js 22 或更新版本。项目没有 npm 依赖，无需运行 `npm install`。
+
+首次使用时克隆仓库并进入项目目录；已有本地副本可跳过这两步：
 
 ```bash
-# Windows
-start index.html
-# macOS
-open index.html
+git clone https://github.com/pretextQ/crossnote-journal.git
+cd crossnote-journal
 ```
 
-方式二，起一个本地服务器（推荐，避免个别浏览器对 file:// 的限制）：
-
-岗位实训与主站共用学习备份时，请使用此方式或线上站点。直接双击 HTML 时，部分浏览器会按文件隔离存储，无法保证跨页面共享记录。
+在项目根目录启动静态服务器，然后打开 [本地站点](http://localhost:8080)：
 
 ```bash
 python -m http.server 8080
-# 然后打开 http://localhost:8080
 ```
+
+如果系统使用 `python3` 命令，将上面的 `python` 替换为 `python3`。在终端按 `Ctrl + C` 停止服务器。
+
+也可以直接双击 `index.html` 阅读。岗位实训与主站共用学习记录时，推荐使用本地服务器或线上站点，因为部分浏览器会按文件隔离 `file://` 页面的存储。请固定使用同一个地址和端口，`localhost`、`127.0.0.1` 和线上域名拥有各自的记录。
 
 > 本项目用 hash 路由（地址形如 `#/lesson/m01l1`），所以放在任意子目录（例如 `https://name.github.io/crossnote-journal/`）都能正常工作，不需要 404 重写规则。
 
 ## 部署到 GitHub Pages
 
-仓库里已经带好工作流 `.github/workflows/pages.yml`，推送到 `main` 后：
+仓库提供 [GitHub Actions 工作流](.github/workflows/pages.yml)。首次配置时，在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 
-1. 打开仓库 **Settings → Pages**；
-2. 在 **Build and deployment** 的 Source 里选择 **GitHub Actions**；
-3. 推一次代码，等待 Actions 跑完，站点地址是 `https://<用户名>.github.io/crossnote-journal/`。
+推送到 `main` 后，工作流依次校验内容、运行练习与实训测试、打包静态文件并部署。也可从 Actions 页面手动触发。完成后访问 [PretextQ 网站](https://pretextq.github.io/crossnote-journal/)。Fork 后的站点地址以自己仓库的 Pages 设置页为准。
 
-本地可运行 `node tools/build-pages.mjs <输出目录>` 生成与 Actions 相同的静态部署文件。
+构建脚本分别合并主站与实训脚本，并为 JavaScript、CSS 和 CSS 引入的共享主题生成内容哈希版本。主题变化会同步更新引用它的样式地址，减少发布后新页面搭配旧缓存样式的问题。
+
+本地可生成与 Actions 相同的部署文件，将产物放入 Git 忽略的 `.shots/` 目录：
+
+```bash
+node tools/build-pages.mjs .shots/site-build
+python -m http.server 8080 --directory .shots/site-build
+```
+
+构建输出必须与项目根目录分开。发布后若已经打开的标签页仍显示旧布局，可使用 `Ctrl + Shift + R` 强制刷新。
 
 ## 目录结构
 
 ```text
 .
-├── index.html                  # 唯一入口
+├── index.html                  # 主站入口
 ├── assets/
 │   ├── css/
-│   │   ├── base.css            # 设计变量与骨架
+│   │   ├── tokens.css          # 主站与实训共用的颜色、字体等变量
+│   │   ├── base.css            # 导航骨架、排版与基础控件
 │   │   ├── components.css      # 各页面组件
 │   │   └── public.css          # 首页
 │   ├── js/
 │   │   ├── ui.js               # DOM 助手、图标、toast、modal
-│   │   ├── store.js            # localStorage 数据层（进度/笔记/答题/模拟）
+│   │   ├── store.js            # localStorage 数据层与备份兼容处理
 │   │   ├── router.js           # hash 路由
 │   │   ├── pages-*.js          # 各页面渲染与事件绑定（含 pages-public.js）
 │   │   ├── routes.js           # 路由注册表
@@ -101,13 +116,20 @@ python -m http.server 8080
 │   │       ├── modules/m01..m09.js
 │   │       ├── quiz/q01..q09.js
 │   │       ├── glossary.js
-│   │       └── compare.js
+│   │       ├── compare.js
+│   │       └── training.js     # 实训数据结构、课程映射与进度摘要
+│   ├── training/
+│   │   ├── index.html          # 岗位实训独立入口
+│   │   ├── training.css
+│   │   └── training.js         # 场景、模拟计算与交互
 │   └── favicon.svg
 ├── docs/
 │   ├── CONTENT-SCHEMA.md       # 内容数据结构说明（二次编辑必读）
-│   └── images/                 # README 截图
+│   └── images/                # README 截图
 └── tools/
     ├── validate-content.mjs    # 内容校验脚本
+    ├── practice.test.mjs       # 模块练习与错题回归
+    ├── training.test.mjs       # 实训、恢复与备份回归
     └── build-pages.mjs         # Pages 部署打包脚本
 ```
 
@@ -119,17 +141,17 @@ python -m http.server 8080
 node tools/validate-content.mjs
 ```
 
-岗位实训的公式、进度恢复、报告与备份回归检查：
+练习流程，以及岗位实训的公式、进度恢复、报告与备份回归检查：
 
 ```bash
-node --test tools/training.test.mjs
+node --test tools/practice.test.mjs tools/training.test.mjs
 ```
 
 实训使用 `assets/training/index.html` 作为独立入口，样式与场景脚本分别位于同目录的 `training.css`、`training.js`；目录和课程映射在 `assets/js/data/training.js`。场景中的费用、活动门槛与需求曲线均为教学假设。定价成本由 `D2_COSTS` 统一定义，推荐价从同一模型计算。部署脚本会同时打包实训入口并给脚本、样式添加版本标识。
 
 实训记录存入共用数据层的 `training` 字段，站点 JSON 导出、导入和清空操作包含这部分数据；实训内的“重新开始”只重置实训。术语阅读、当前答案得分和书面复盘分别记录，不将跳关或阅读直接计作掌握。
 
-脚本会检查模块与课时结构、标题是否重复、表格行列对齐、每课是否有表格与提示框、单课字数下限和题库选项是否重复。只想改一个模块时可以只看该模块的报错：
+内容校验脚本会检查模块与课时结构、标题是否重复、表格行列对齐、每课是否有表格与提示框、单课字数下限和题库选项是否重复。只想改一个模块时可以只看该模块的报错：
 
 ```bash
 node tools/validate-content.mjs --module m03
@@ -139,7 +161,11 @@ node tools/validate-content.mjs --module m03
 
 ## 数据与隐私
 
-进度、笔记、答题记录、模拟结果全部保存在浏览器的 `localStorage`（键名 `crossborder.cj.v1`），**没有任何请求发往服务器**。换设备或清缓存前，去「数据与备份」页导出 JSON。
+进度、笔记、答题记录、计算器输入、模拟订单与岗位实训记录保存在浏览器的 `localStorage`，键名为 `crossborder.cj.v1`。站点加载会请求静态资源，学习记录由浏览器在本地读写。
+
+- 换浏览器、换设备或清理站点数据前，到「数据与备份」页导出 JSON，再在目标浏览器导入。
+- 记录不会自动跨设备同步；导入会覆盖当前记录，建议先导出当前数据。导入支持本站导出的带 `app` / `state` 包装的备份及旧版直接存储状态的备份。
+- 主站的导出、导入和清空操作覆盖实训记录，实训页的「重新开始」只重置实训。
 
 ## 内容声明
 
