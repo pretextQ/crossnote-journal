@@ -48,7 +48,7 @@
 
     var html = '<div class="review-page" data-review-section="' + esc(selected.id) + '">' +
       '<header class="review-header"><h1>我的面试复习</h1>' +
-      '<p class="lead">按简历里的实际工作复习，练清操作步骤、数据口径和个人负责范围。</p>' +
+      '<p class="lead">邱龙飞 · 2027 届软件工程本科生。围绕千物贸易有限公司的亚马逊运营经历，复习操作步骤、数据口径和负责范围。</p>' +
       '<div class="review-progress"><span id="review-progress-text">已复习 ' + count + ' / ' + list.length + ' 节</span>' +
       '<progress id="review-progress" aria-label="面试复习进度" value="' + count + '" max="' + list.length + '"></progress></div></header>' +
       '<div class="review-layout"><nav class="review-nav" aria-label="面试复习目录"><h2>复习目录</h2>' + nav + '</nav>' +
@@ -73,7 +73,7 @@
     }
 
     html += '<section class="review-notes" aria-labelledby="review-notes-title"><h2 id="review-notes-title">写下我的回答</h2>' +
-      '<p id="review-note-help">把姓名、公司、站点、真实案例和负责范围补进自己的回答。保存后保留在当前浏览器，并包含在本站的数据备份中。</p>' +
+      '<p id="review-note-help">简历中的姓名、学校和任职经历已填入讲义。这里可补充具体站点、真实案例、操作权限和面试反馈。保存后保留在当前浏览器，并包含在本站的数据备份中。</p>' +
       ((selected.prompts || []).length ? '<ul class="review-prompts">' + selected.prompts.map(function (prompt) { return '<li>' + esc(prompt) + '</li>'; }).join('') + '</ul>' : '') +
       '<form id="review-note-form"><label class="review-note-label" for="review-note">我的经历与口述稿</label>' +
       '<textarea class="input" id="review-note" rows="7" aria-describedby="review-note-help review-note-status" placeholder="用自己的真实经历写一段回答…">' + esc(note) + '</textarea>' +

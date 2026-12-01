@@ -21,7 +21,7 @@ function runtime(storage = new Map()) {
   return { context, storage, store: context.CJ.store };
 }
 
-test('all review chapters render with complete tables, unique IDs and no personal identifiers', () => {
+test('all review chapters render with complete tables, unique IDs and no contact details', () => {
   const { context } = runtime();
   const sections = context.__REVIEW_SECTIONS;
   assert.equal(sections.length, 12);
