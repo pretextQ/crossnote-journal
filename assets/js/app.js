@@ -7,6 +7,7 @@
 
   var NAV = [
     { path: '/', label: '首页' },
+    { path: '/review', label: '我的面试复习' },
     { path: '/courses', label: '学习中心', section: '课程与练习' },
     { path: '/glossary', label: '术语词典' },
     { path: '/compare', label: '对比速查' },
@@ -91,6 +92,10 @@
     if (lessonMeta) title = lessonMeta.lesson.title;
     if (moduleMeta) title = moduleMeta.title;
     if (key === '/practice' && route.query.mode === 'interview') title = '跨境电商运营面试实练';
+    if (key === '/review') {
+      var review = (global.__REVIEW_SECTIONS || []).find(function (section) { return section.id === route.query.section; });
+      if (review) title = review.title + ' · 我的面试复习';
+    }
     global.document.title = key === '/' ? siteTitle : title + ' · PretextQ';
     var el = global.document.getElementById('crumbs');
     var separator = '<span aria-hidden="true">/</span>';

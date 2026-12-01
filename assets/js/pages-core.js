@@ -188,6 +188,8 @@
     }
   }
 
+  P.sectionHTML = sectionHTML;
+
   function lessonToc(sections, hasKeyPoints) {
     var headings = [];
     sections.forEach(function (section, index) {

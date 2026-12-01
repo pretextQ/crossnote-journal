@@ -9,6 +9,7 @@
     quiz: { attempts: 0, correct: 0, wrong: {} , history: [] },  // wrong: qkey -> {count, lastAt}
     sim: { score: 0, finished: false, steps: [], log: [] },
     training: null,     // 三天岗位实训的进度、答案与复盘
+    review: { done: {}, notes: {} },
     settings: { showEn: true, dailyGoal: 1 },
     meta: { createdAt: 0, lastVisit: 0, visits: 0, streak: 0, lastDay: '' }
   };
@@ -92,6 +93,7 @@
         Number.isFinite(value.score) && Number.isFinite(value.cash) && Number.isFinite(value.trust) && Array.isArray(value.log);
     },
     training: nullable(function (value) { return validTraining(value) && value.v === 2 && isCount(value.step); }),
+    review: fields({ done: mapOf(isBoolean), notes: mapOf(isString) }),
     settings: fields({ showEn: isBoolean, dailyGoal: isCount }),
     meta: fields({ createdAt: isCount, lastVisit: isCount, visits: isCount, streak: isCount, lastDay: isString }),
     calc: fields({ inputs: mapOf(Number.isFinite) })
@@ -261,6 +263,21 @@
     if (event.key === KEY) state = read() || clone(DEFAULT);
   });
 
+  function saveReviewSection(id, patch) {
+    if (!isString(id) || !/^[a-z][a-z0-9-]*$/.test(id) || !safeKey(id) || !isRecord(patch)) return false;
+    if (has(patch, 'done') && !isBoolean(patch.done)) return false;
+    if (has(patch, 'note') && !isString(patch.note)) return false;
+    // 先合并最新持久化记录，写入成功后再更新当前页面的状态。
+    var candidate = clone(read() || state);
+    if (has(patch, 'done')) candidate.review.done[id] = patch.done;
+    if (has(patch, 'note')) candidate.review.notes[id] = patch.note;
+    try { global.localStorage.setItem(KEY, JSON.stringify(candidate)); }
+    catch (e) { return false; }
+    state = candidate;
+    notify();
+    return true;
+  }
+
   /* ---------- backup ---------- */
   function exportJSON() {
     return JSON.stringify({ app: 'crossborder-journal', exportedAt: new Date().toISOString(), state: state }, null, 2);
@@ -286,6 +303,7 @@
     addNote: addNote, updateNote: updateNote, removeNote: removeNote, notesOf: notesOf,
     recordAnswer: recordAnswer, wrongList: wrongList, clearWrong: clearWrong, quizStats: quizStats, qkey: qkey,
     saveSim: saveSim, saveTraining: saveTraining,
+    saveReviewSection: saveReviewSection,
     exportJSON: exportJSON, importJSON: importJSON, reset: reset,
     today: today
   };

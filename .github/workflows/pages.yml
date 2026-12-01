@@ -22,7 +22,7 @@ jobs:
       - name: Validate content data
         run: node tools/validate-content.mjs
       - name: Test practice, training and backup integration
-        run: node --test tools/practice.test.mjs tools/training.test.mjs
+        run: node --test tools/practice.test.mjs tools/training.test.mjs tools/review.test.mjs
       - name: Prepare static site
         run: node tools/build-pages.mjs "$RUNNER_TEMP/pretextq-pages"
       - uses: actions/configure-pages@v5

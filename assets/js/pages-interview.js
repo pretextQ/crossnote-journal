@@ -60,6 +60,7 @@
     return `<div class="interview">
       <a class="interview-link" href="#/practice">← 练习与复习</a>
       <h1>跨境电商运营面试实练</h1>
+      <p><a class="interview-link" href="#/review">查看完整复习讲义与我的回答</a></p>
       <p class="lead">先算一遍综合题，再用自己的话做口述练习。每题说出判断依据、下一步动作和验证方法，答完再展开参考。</p>
       <p class="interview-links"><a class="interview-link" href="#/glossary?stage=1">复习 43 个面试核心词</a></p>
 

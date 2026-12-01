@@ -240,6 +240,11 @@
     glossary().forEach(function (g) {
       out.push({ title: g.term, kind: '术语', desc: g.def, href: '#/glossary?q=' + encodeURIComponent(g.term), text: [g.term, g.en, g.def].join(' ') });
     });
+    (global.__REVIEW_SECTIONS || []).forEach(function (section) {
+      out.push({ title: section.title, kind: '面试复习', desc: section.summary,
+        href: '#/review?section=' + encodeURIComponent(section.id),
+        text: [section.title, section.summary, JSON.stringify(section.sections), JSON.stringify(section.questions)].join(' ') });
+    });
     quizBank().forEach(function (q, i) {
       out.push({ title: q.q.slice(0, 40) + '…', kind: '题目', desc: q.explain || '', href: '#/practice?module=' + (q.moduleId || ''), text: [q.q, (q.options || []).join(' '), q.explain || ''].join(' ') });
     });

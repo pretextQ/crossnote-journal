@@ -56,7 +56,8 @@
       h += '<li><a class="practice-module" href="#/practice?module=' + m.id + '">' +
         '<span class="module-no">' + esc(m.no) + '</span><strong>' + esc(m.title) + '</strong><small>' + n + ' 题</small></a></li>';
     });
-    h += '</ul><div class="practice-extra"><a class="text-link" href="#/practice?mode=interview">面试实练</a>' +
+    h += '</ul><div class="practice-extra"><a class="text-link" href="#/review">我的面试复习</a>' +
+      '<a class="text-link" href="#/practice?mode=interview">面试实练</a>' +
       '<a class="text-link" href="#/training">三天岗位实训</a></div>';
     return h;
   };

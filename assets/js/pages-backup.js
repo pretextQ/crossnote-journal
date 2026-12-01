@@ -10,11 +10,14 @@
     var ov = store.overall();
     var qs = store.quizStats();
     var h = '<h1>数据与备份</h1>';
-    h += '<p class="lead">进度、笔记、答题与实训记录保存在此浏览器中。换设备或清缓存前，请先导出备份。</p>';
+    h += '<p class="lead">进度、笔记、答题、实训与面试复习记录保存在此浏览器中。换设备或清缓存前，请先导出备份。</p>';
     h += '<div class="cols-2" style="margin-top:22px;align-items:start">';
     h += '<div class="card" style="padding:20px"><h3 style="font-size:14px;margin-bottom:12px">当前数据</h3><div class="kv-list">';
     h += '<div><span>已完成课时</span><span>' + ov.done + ' / ' + ov.total + '</span></div>';
     h += '<div><span>笔记</span><span>' + st.notes.length + ' 条</span></div>';
+    var reviewTotal = (global.__REVIEW_SECTIONS || []).length;
+    var reviewDone = (global.__REVIEW_SECTIONS || []).filter(function (section) { return st.review.done[section.id]; }).length;
+    h += '<div><span>面试复习</span><span>已复习 ' + reviewDone + ' / ' + reviewTotal + ' 节（含个人回答）</span></div>';
     var training = global.__TRAINING.summary(st.training);
     h += '<div><span>岗位实训</span><span>' + (training.started ? '已浏览 ' + training.visited + ' / ' + training.total + ' 个环节（含答案与复盘）' : '尚未开始') + '</span></div>';
     h += '<div><span>累计答题</span><span>' + qs.attempts + ' 次（正确率 ' + (qs.attempts ? qs.accuracy + '%' : '—') + '）</span></div>';
@@ -34,7 +37,7 @@
     h += '<button class="btn sm" id="btn-reset" style="border-color:var(--bad);color:var(--bad)">' + icon('trash', 14) + '清空所有数据</button>';
     h += '</div></div>';
     h += '<div class="callout warn" style="margin-top:24px"><div class="ct">' + '提醒</div>' +
-      '无痕模式或浏览器清理站点数据都会让记录消失。课程、笔记和实训记录请导出 JSON 保存，浏览器账号同步不能替代本站备份。</div>';
+      '无痕模式或浏览器清理站点数据都会让记录消失。备份包含个人回答与复盘，请妥善保存导出的 JSON。</div>';
     return h;
   };
 
@@ -88,7 +91,7 @@
     if (file) file.addEventListener('change', function () { if (file.files[0]) doImport(file.files[0]); });
 
     if (reset) reset.addEventListener('click', function () {
-      var body = '<p style="font-size:13.5px">这会清空进度、笔记、答题记录、模拟订单与岗位实训（含书面复盘），且无法撤销。确定吗？</p>' +
+      var body = '<p style="font-size:13.5px">这会清空进度、笔记、答题、模拟订单、岗位实训与面试复习记录（含个人回答），且无法撤销。确定吗？</p>' +
         '<div class="row" style="justify-content:flex-end;margin-top:18px;gap:8px">' +
         '<button class="btn sm" data-close>取消</button><button class="btn sm" id="do-reset" style="background:var(--bad);border-color:var(--bad);color:#fff">确认清空</button></div>';
       ui.modal({ title: '清空所有数据', body: body, onMount: function (box) {
