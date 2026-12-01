@@ -1,10 +1,10 @@
 # PretextQ · 跨境电商实务手册
 
-从一笔出口订单学起，了解选品、上架、广告、定价、物流与售后。配套题库、术语词典、利润计算器、模拟订单与三天岗位实训，支持阅读、练习和复盘。
+从一笔出口订单学起，了解选品、上架、广告、定价、物流与售后。配套题库、术语词典、利润计算器、模拟订单和三天岗位实训。Olist 案例用公开订单数据演示如何定位履约问题和设计试点。
 
 仓库名为 `crossnote-journal`，站点名称为 PretextQ。项目使用原生 HTML、CSS 和 JavaScript，内容随站点静态发布，学习记录保存在当前浏览器。
 
-[查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses) · [岗位实训](https://pretextq.github.io/crossnote-journal/#/training) · [面试实练](https://pretextq.github.io/crossnote-journal/#/practice?mode=interview) · [数据分析案例](https://pretextq.github.io/crossnote-journal/#/projects/olist)
+[查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses) · [岗位实训](https://pretextq.github.io/crossnote-journal/#/training) · [面试实练](https://pretextq.github.io/crossnote-journal/#/practice?mode=interview) · [Olist 履约与差评分析](https://pretextq.github.io/crossnote-journal/#/projects/olist)
 
 页面采用暖白底色、深绿色品牌色与编辑式排版。首页按入门、进阶和实战展示课程，练习与工具集中在目录下方。课时页在宽屏显示简洁的侧边目录，窄屏使用正文开头的折叠目录，本课要点与模块练习入口位于正文末尾。
 
@@ -34,7 +34,7 @@
 - **面试实练**：一道带成本和广告搜索词样表的综合题，以及五道运营情境追问，附口述示范、参考答法和自查要点。
 - **我的面试复习**：按工作经历组织的十二节完整讲义，包含五小时安排、Listing、Excel 公式、广告核算、FBA 库存、英文售后和技术追问。入口为 `#/review`，可按节标记复习、保存个人回答，并随 JSON 备份迁移。
 - **三天岗位实训**：以一款车充为背景，在模拟商品页与广告后台中练巡检、广告、选品定价、Listing 和面试复盘。提供教学、独立和自由复习模式，包含 21 个环节、两道书面复盘及可打印报告。入口为 `#/training`，每关可跳转对应课程。
-- **Olist 履约与差评分析**：基于 Olist 巴西电商公开数据的分析案例，展示评价时点的履约状态、差评的地区与品类分布、指标口径和复现步骤。入口为 `#/projects/olist`。
+- **数据分析案例**展示如何用 Olist 公开订单数据分析差评、拆解履约时长并选择优先排查的州和品类。入口为 `#/projects/olist`。
 - **利润与定价计算**：输入售价、采购、头程、佣金、配送费、广告占比，实时算出净利、净利率、盈亏平衡价与目标定价。
 - **模拟订单**：一笔十件订单的六个决策节点，评分叠加现金与客户信任。
 - **学习进度**：查看已完成课时、连续学习天数、今日完成量、答题正确率和实训进度，继续下一课。
@@ -46,6 +46,20 @@
 - **第一次接触跨境电商**：从[第一课](https://pretextq.github.io/crossnote-journal/#/lesson/m01l1)开始，读完一个模块后做对应练习，再回顾错题关联的课时。
 - **准备运营岗位面试**：先查[术语词典](https://pretextq.github.io/crossnote-journal/#/glossary)中的面试必备词，再做面试实练和三天岗位实训，结合解析写下自己的判断依据。
 - **按业务问题查阅**：用顶部搜索定位课时，配合对比速查、利润计算器和模拟订单练习；学习记录可在[数据与备份](https://pretextq.github.io/crossnote-journal/#/backup)中导出。
+
+## Olist 履约与差评分析
+
+如果只能先改善一个州的一类订单，应该从哪里开始？这份个人项目使用 DuckDB SQL 和 Python，分析 2017 年 1 月至 2018 年 8 月下单、已签收且有评价的 **95,560 笔巴西电商订单**。 [查看在线案例](https://pretextq.github.io/crossnote-journal/#/projects/olist)
+
+- **差评集中度**。样本整体差评率为 **12.84%**。作答时已经超过承诺日、仍未签收的订单有 **4,039 单**，占样本的 **4.23%**，组内差评率为 **82.20%**，贡献了全部差评订单的 **27.07%**。
+- **履约时长**。交承运商至签收平均用时，准时组为 **7.93 天**，逾期组为 **27.78 天**。两组平均履约时长的差距约 **87%** 出现在这一段，可优先调取交接后的运单记录排查。
+- **试点选择**。案例以里约热内卢州（RJ）的床品、卫浴与桌布为试点，建议监测超承诺日仍未签收的比例、交接至签收的 P90 时长和差评率。若逾期未达组的差评率回到准时组水平，其他组维持观测值，则整体差评率的情景估算为 **9.75%**。实际试点效果需另行验证。
+
+![四种履约状态的订单占比与差评率](assets/projects/olist/review-groups.png)
+
+差评按 1 或 2 分计算。每单取最低分，评分并列时取最早作答记录，履约状态取同一条记录的实际作答日期。案例页提供样本漏斗、关键 SQL、复现步骤和三张图表，也可从相关课时进入。 [物流异常处理与索赔](https://pretextq.github.io/crossnote-journal/#/lesson/m07l6) · [退货退款与差评的沟通框架](https://pretextq.github.io/crossnote-journal/#/lesson/m09l1)
+
+数据由 Olist 发布。案例图表与汇总表由公开数据计算生成。 [Kaggle 数据集](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) · [CC BY-NC-SA 4.0 数据许可](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 ## 阅读与导航
 
@@ -83,7 +97,7 @@ python -m http.server 8080
 
 仓库提供 [GitHub Actions 工作流](.github/workflows/pages.yml)。首次配置时，在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 
-推送到 `main` 后，工作流依次校验内容、运行练习与实训测试、打包静态文件并部署。也可从 Actions 页面手动触发。完成后访问 [PretextQ 网站](https://pretextq.github.io/crossnote-journal/)。Fork 后的站点地址以自己仓库的 Pages 设置页为准。
+推送到 `main` 后，工作流依次校验内容、运行练习、实训和面试复习测试、打包静态文件并部署。也可从 Actions 页面手动触发。Fork 后的站点地址以自己仓库的 Pages 设置页为准。 [PretextQ 网站](https://pretextq.github.io/crossnote-journal/)
 
 构建脚本分别合并主站与实训脚本，并为 JavaScript、CSS 和 CSS 引入的共享主题生成内容哈希版本。主题变化会同步更新引用它的样式地址，减少发布后新页面搭配旧缓存样式的问题。
 
@@ -106,12 +120,14 @@ python -m http.server 8080 --directory .shots/site-build
 │   │   ├── tokens.css          # 主站与实训共用的颜色、字体等变量
 │   │   ├── base.css            # 导航骨架、排版与基础控件
 │   │   ├── components.css      # 各页面组件
-│   │   └── public.css          # 首页
+│   │   ├── public.css          # 首页
+│   │   ├── review.css          # 面试复习
+│   │   └── olist.css           # Olist 数据分析案例
 │   ├── js/
 │   │   ├── ui.js               # DOM 助手、图标、toast、modal
 │   │   ├── store.js            # localStorage 数据层与备份兼容处理
 │   │   ├── router.js           # hash 路由
-│   │   ├── pages-*.js          # 各页面渲染与事件绑定（含 pages-public.js）
+│   │   ├── pages-*.js          # 首页、课程、案例等页面的渲染与事件绑定
 │   │   ├── routes.js           # 路由注册表
 │   │   ├── app.js              # 外壳、侧边栏、搜索
 │   │   └── data/               # 全部内容数据
@@ -119,7 +135,11 @@ python -m http.server 8080 --directory .shots/site-build
 │   │       ├── quiz/q01..q09.js
 │   │       ├── glossary.js
 │   │       ├── compare.js
-│   │       └── training.js     # 实训数据结构、课程映射与进度摘要
+│   │       ├── review-a.js      # 面试复习讲义上篇
+│   │       ├── review-b.js      # 面试复习讲义下篇
+│   │       ├── training.js     # 实训数据结构、课程映射与进度摘要
+│   │       └── olist.js        # Olist 案例汇总数据和关键 SQL
+│   ├── projects/olist/         # Olist 案例图表
 │   ├── training/
 │   │   ├── index.html          # 岗位实训独立入口
 │   │   ├── training.css
@@ -132,6 +152,7 @@ python -m http.server 8080 --directory .shots/site-build
     ├── validate-content.mjs    # 内容校验脚本
     ├── practice.test.mjs       # 模块练习与错题回归
     ├── training.test.mjs       # 实训、恢复与备份回归
+    ├── review.test.mjs         # 面试复习、回答保存与备份回归
     └── build-pages.mjs         # Pages 部署打包脚本
 ```
 
@@ -143,7 +164,7 @@ python -m http.server 8080 --directory .shots/site-build
 node tools/validate-content.mjs
 ```
 
-练习流程，以及岗位实训的公式、进度恢复、报告与备份回归检查：
+下列命令检查练习流程、岗位实训的公式和报告、面试复习回答的保存，以及进度恢复与备份。
 
 ```bash
 node --test tools/practice.test.mjs tools/training.test.mjs tools/review.test.mjs
@@ -152,6 +173,8 @@ node --test tools/practice.test.mjs tools/training.test.mjs tools/review.test.mj
 实训使用 `assets/training/index.html` 作为独立入口，样式与场景脚本分别位于同目录的 `training.css`、`training.js`；目录和课程映射在 `assets/js/data/training.js`。场景中的费用、活动门槛与需求曲线均为教学假设。定价成本由 `D2_COSTS` 统一定义，推荐价从同一模型计算。部署脚本会同时打包实训入口并给脚本、样式添加版本标识。
 
 实训记录存入共用数据层的 `training` 字段，站点 JSON 导出、导入和清空操作包含这部分数据；实训内的“重新开始”只重置实训。术语阅读、当前答案得分和书面复盘分别记录，不将跳关或阅读直接计作掌握。
+
+更新 Olist 案例时，先在独立的 `olist-fulfillment-analytics` 分析项目重跑 SQL 和 Python，再同步站点汇总数据与图表，核对案例页和 README 使用同一版数值。静态构建直接打包这些产物。 [案例数据](assets/js/data/olist.js) · [案例图表](assets/projects/olist/)
 
 内容校验脚本会检查模块与课时结构、标题是否重复、表格行列对齐、每课是否有表格与提示框、单课字数下限和题库选项是否重复。只想改一个模块时可以只看该模块的报错：
 
@@ -163,11 +186,11 @@ node tools/validate-content.mjs --module m03
 
 ## 数据与隐私
 
-进度、笔记、答题记录、计算器输入、模拟订单与岗位实训记录保存在浏览器的 `localStorage`，键名为 `crossborder.cj.v1`。站点加载会请求静态资源，学习记录由浏览器在本地读写。
+课程进度、笔记、答题记录、面试复习进度与个人回答、计算器输入、模拟订单和岗位实训记录保存在浏览器的 `localStorage`，键名为 `crossborder.cj.v1`。站点加载会请求静态资源，学习记录由浏览器在本地读写。
 
 - 换浏览器、换设备或清理站点数据前，到「数据与备份」页导出 JSON，再在目标浏览器导入。
 - 记录不会自动跨设备同步；导入会覆盖当前记录，建议先导出当前数据。导入支持本站导出的带 `app` / `state` 包装的备份及旧版直接存储状态的备份。
-- 主站的导出、导入和清空操作覆盖实训记录，实训页的「重新开始」只重置实训。
+- 主站的导出、导入和清空操作覆盖实训与面试复习记录。实训页的「重新开始」只重置实训。
 
 ## 内容声明
 
