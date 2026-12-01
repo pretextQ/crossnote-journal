@@ -235,6 +235,9 @@
         keyPoints.map(function (point) { return '<li>' + esc(point) + '</li>'; }).join('') + '</ul></section>';
     }
     h += '<p class="lesson-practice"><a class="text-link" href="#/practice?module=' + m.id + '">做 ' + qCount + ' 道模块练习题</a></p>';
+    if (l.id === 'm07l6' || l.id === 'm09l1') {
+      h += '<p class="lesson-practice"><a class="text-link" href="#/projects/olist">数据分析案例 · Olist 履约与差评分析</a></p>';
+    }
 
     h += '<div class="lesson-foot">';
     h += '<div class="row wrap">';

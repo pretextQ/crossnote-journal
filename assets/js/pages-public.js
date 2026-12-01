@@ -41,6 +41,7 @@
             resourceLink('/glossary', '术语词典', '查广告、物流、结算等业务术语。') +
             resourceLink('/compare', '对比速查', '并排看平台、物流和广告方案。') +
             resourceLink('/calc', '利润与定价计算', '算清单件净利与盈亏平衡价。') +
+            resourceLink('/projects/olist', 'Olist 履约与差评分析', '数据分析案例 · 用公开订单数据定位履约风险和改进优先级。') +
           '</ul></section>' +
         '</div></section></div>';
   };

@@ -1,0 +1,51 @@
+.olist-page { max-width: 880px; margin-inline: auto; }
+.olist-hero { padding-bottom: 24px; border-bottom: 1px solid var(--line-2); }
+.olist-context { margin: 0 0 10px; color: var(--accent); font-size: .875rem; font-weight: 600; }
+.olist-hero h1 { margin: 0; font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.25rem); }
+.olist-hero .lead { margin: 12px 0 8px; font-size: 1.1rem; }
+.olist-period { margin: 0; color: var(--ink-3); font-size: .875rem; line-height: 1.7; }
+.olist-metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 26px 0 12px; padding: 18px 0; border-block: 1px solid var(--line);
+  background: var(--sage-soft);
+}
+.olist-metrics div { display: flex; flex-direction: column-reverse; padding: 0 clamp(12px, 2.6vw, 24px); }
+.olist-metrics div + div { border-left: 1px solid var(--line-2); }
+.olist-metrics dt { font-size: .875rem; color: var(--ink-2); line-height: 1.5; }
+.olist-metrics dd { margin: 0 0 3px; color: var(--accent); font: 600 clamp(1.4rem, 3.2vw, 2.35rem)/1.15 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.olist-jump, .olist-links { display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; }
+.olist-jump button { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.olist-section { margin-top: 38px; }
+.olist-section h2, .olist-related h2 { font: 600 clamp(1.35rem, 3vw, 1.75rem)/1.4 var(--serif); }
+.olist-section h2[tabindex] { scroll-margin-top: calc(var(--topbar) + 14px); }
+.olist-section h3 { margin: 26px 0 0; font-size: 1.125rem; }
+.olist-section p, .olist-section li { line-height: 1.85; }
+.olist-section > p { margin: 10px 0 16px; color: var(--ink-2); }
+.olist-figure { margin: 20px 0 15px; }
+.olist-figure img { display: block; width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); }
+.olist-figure figcaption { display: flex; justify-content: flex-end; margin-top: 5px; }
+.olist-table { margin: 14px 0 24px; }
+.olist-table .ctable { min-width: 460px; font-variant-numeric: tabular-nums; }
+.olist-table .ctable th[scope='row'] { background: transparent; }
+.olist-table .ctable td { white-space: nowrap; }
+.olist-section .callout { margin: 22px 0 12px; }
+.olist-section .callout h3, .olist-section .callout p { margin: 0; }
+.olist-section .olist-scenario { margin-top: 14px; }
+.olist-detail { padding: 0 0 4px; border-bottom: 1px solid var(--line); }
+.olist-detail summary { padding: 12px 0; color: var(--accent); cursor: pointer; }
+.olist-detail pre { max-width: 100%; padding: 14px; overflow: auto; border: 1px solid var(--line); background: var(--paper-2); }
+.olist-detail code { font-family: var(--mono); font-size: .875rem; }
+.olist-detail ul { padding-left: 1.4em; }
+.olist-section .olist-source { margin: 16px 0 8px; font-size: .875rem; }
+.olist-related { margin-top: 38px; padding-top: 20px; border-top: 1px solid var(--line-2); }
+.olist-related h2 { font-size: 1.2rem; }
+.olist-related p { margin: 10px 0 0; }
+
+@media (max-width: 600px) {
+  .olist-metrics { grid-template-columns: 1fr; padding: 0 14px; }
+  .olist-metrics div { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
+  .olist-metrics div + div { border-left: 0; border-top: 1px solid var(--line-2); }
+  .olist-metrics dd { margin: 0; }
+  .olist-section { margin-top: 28px; }
+  .olist-table .ctable th, .olist-table .ctable td { padding: 9px 10px; }
+}

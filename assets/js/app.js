@@ -13,6 +13,7 @@
     { path: '/compare', label: '对比速查' },
     { path: '/practice', label: '练习与复习' },
     { path: '/training', label: '岗位实训' },
+    { path: '/projects/olist', label: '数据分析案例', title: 'Olist 履约与差评分析' },
     { path: '/calc', label: '利润与定价计算', section: '工具' },
     { path: '/sim', label: '模拟订单' },
     { path: '/progress', label: '我的学习进度', section: '我的记录' },
@@ -84,7 +85,7 @@
     var route = CJ.router.current || {};
     var key = navPath(route);
     var item = NAV.find(function (entry) { return entry.path === key; });
-    var title = item ? item.label : '页面不存在';
+    var title = item ? (item.title || item.label) : '页面不存在';
     var lessonMeta = route.pattern === '/lesson/:lid' ? findLessonMeta(route.params.lid) : null;
     var moduleMeta = route.pattern === '/module/:mid'
       ? (global.__MODULES || []).find(function (m) { return m.id === route.params.mid; })

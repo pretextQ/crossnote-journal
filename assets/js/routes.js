@@ -21,6 +21,7 @@
     r.add('/practice', page(P.practice, P.bindPractice));
     r.add('/review', page(P.review, P.bindReview));
     r.add('/training', page(P.training));
+    r.add('/projects/olist', page(P.olist, P.bindOlist));
     r.add('/calc', page(P.calc, P.bindCalc));
     r.add('/sim', page(P.sim, P.bindSim));
     r.add('/notes', page(P.notes, P.bindNotes));

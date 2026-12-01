@@ -4,7 +4,7 @@
 
 仓库名为 `crossnote-journal`，站点名称为 PretextQ。项目使用原生 HTML、CSS 和 JavaScript，内容随站点静态发布，学习记录保存在当前浏览器。
 
-[查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses) · [岗位实训](https://pretextq.github.io/crossnote-journal/#/training) · [面试实练](https://pretextq.github.io/crossnote-journal/#/practice?mode=interview)
+[查看网站](https://pretextq.github.io/crossnote-journal/) · [课程目录](https://pretextq.github.io/crossnote-journal/#/courses) · [岗位实训](https://pretextq.github.io/crossnote-journal/#/training) · [面试实练](https://pretextq.github.io/crossnote-journal/#/practice?mode=interview) · [数据分析案例](https://pretextq.github.io/crossnote-journal/#/projects/olist)
 
 页面采用暖白底色、深绿色品牌色与编辑式排版。首页按入门、进阶和实战展示课程，练习与工具集中在目录下方。课时页在宽屏显示简洁的侧边目录，窄屏使用正文开头的折叠目录，本课要点与模块练习入口位于正文末尾。
 
@@ -34,6 +34,7 @@
 - **面试实练**：一道带成本和广告搜索词样表的综合题，以及五道运营情境追问，附口述示范、参考答法和自查要点。
 - **我的面试复习**：按工作经历组织的十二节完整讲义，包含五小时安排、Listing、Excel 公式、广告核算、FBA 库存、英文售后和技术追问。入口为 `#/review`，可按节标记复习、保存个人回答，并随 JSON 备份迁移。
 - **三天岗位实训**：以一款车充为背景，在模拟商品页与广告后台中练巡检、广告、选品定价、Listing 和面试复盘。提供教学、独立和自由复习模式，包含 21 个环节、两道书面复盘及可打印报告。入口为 `#/training`，每关可跳转对应课程。
+- **Olist 履约与差评分析**：基于 Olist 巴西电商公开数据的分析案例，展示评价时点的履约状态、差评的地区与品类分布、指标口径和复现步骤。入口为 `#/projects/olist`。
 - **利润与定价计算**：输入售价、采购、头程、佣金、配送费、广告占比，实时算出净利、净利率、盈亏平衡价与目标定价。
 - **模拟订单**：一笔十件订单的六个决策节点，评分叠加现金与客户信任。
 - **学习进度**：查看已完成课时、连续学习天数、今日完成量、答题正确率和实训进度，继续下一课。
@@ -51,7 +52,7 @@
 ![课时阅读](docs/images/lesson.jpg)
 
 - 桌面侧栏提供全站导航，窄屏通过顶部目录按钮展开。
-- 顶部搜索可查找课程、模块、术语和题目，支持 `Ctrl + K` / `Cmd + K` 打开、`Esc` 关闭。
+- 顶部搜索可查找课程、模块、术语、题目和数据分析案例，支持 `Ctrl + K` / `Cmd + K` 打开、`Esc` 关闭。
 - 课时目录支持键盘操作与章节跳转，移动端选中章节后自动收起。
 - 表格在窄屏内横向滚动，计算器提供「查看计算结果」与「返回输入」入口。
 

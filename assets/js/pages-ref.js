@@ -198,7 +198,7 @@
 
   /* ============ 全局搜索 ============ */
   P.openSearch = function () {
-    var body = '<input class="search-box" id="q" aria-label="搜索站内内容" placeholder="搜课程、术语、练习或工具…" autocomplete="off">' +
+    var body = '<input class="search-box" id="q" aria-label="搜索站内内容" placeholder="搜课程、术语、练习、案例或工具…" autocomplete="off">' +
       '<div id="results" style="margin-top:12px;max-height:52vh;overflow:auto"></div>';
     var box = ui.modal({ title: '搜索', body: body });
     var input = box.querySelector('#q');
@@ -227,7 +227,11 @@
   };
 
   function buildIndex() {
-    var out = [];
+    var out = [{
+      title: 'Olist 履约与差评分析', kind: '数据分析案例', href: '#/projects/olist',
+      desc: '用公开订单数据分析配送履约与差评风险。',
+      text: 'Olist 履约与差评分析 数据分析案例 巴西电商 公开订单数据 物流 配送 运输 售后 超期 DuckDB SQL Python'
+    }];
     (global.__MODULES || []).forEach(function (m) {
       out.push({ title: m.title, kind: '模块', desc: m.subtitle, href: '#/module/' + m.id, text: [m.title, m.subtitle, m.intro, (m.outcomes || []).join(' ')].join(' ') });
       (m.lessons || []).forEach(function (l) {

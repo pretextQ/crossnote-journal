@@ -59,6 +59,10 @@
       '<p>' + esc(selected.summary) + '</p></header><div class="lesson-body review-body">' +
       (selected.sections || []).map(contentBlock).join('') + '</div>';
 
+    if (selected.id === 'technical') {
+      html += '<p class="lesson-practice"><a class="text-link" href="#/projects/olist">数据分析案例 · Olist 履约与差评分析</a></p>';
+    }
+
     if ((selected.questions || []).length) {
       html += '<section class="review-questions" aria-labelledby="review-questions-title"><h2 id="review-questions-title">口述练习</h2>' +
         '<p>先说出自己的判断，再展开参考答法。</p>' + (selected.questions || []).map(function (question) {
