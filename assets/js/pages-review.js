@@ -48,7 +48,7 @@
 
     var html = '<div class="review-page" data-review-section="' + esc(selected.id) + '">' +
       '<header class="review-header"><h1>我的面试复习</h1>' +
-      '<p class="lead">邱龙飞 · 2027 届软件工程本科生。围绕千物贸易有限公司的亚马逊运营经历，复习操作步骤、数据口径和负责范围。</p>' +
+      '<p class="lead">复习亚马逊运营的日常操作、数据核算和岗位职责。</p>' +
       '<div class="review-progress"><span id="review-progress-text">已复习 ' + count + ' / ' + list.length + ' 节</span>' +
       '<progress id="review-progress" aria-label="面试复习进度" value="' + count + '" max="' + list.length + '"></progress></div></header>' +
       '<div class="review-layout"><nav class="review-nav" aria-label="面试复习目录"><h2>复习目录</h2>' + nav + '</nav>' +
