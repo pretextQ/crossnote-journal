@@ -4,6 +4,7 @@
   var P = (CJ.pages = CJ.pages || {});
   var esc = CJ.ui.esc;
   var store = CJ.store;
+  var codeLanguages = { text: '文本', sql: 'SQL', python: 'Python' };
 
   function sections() { return global.__REVIEW_SECTIONS || []; }
   function savedReview() { return store.state.review || { done: {}, notes: {} }; }
@@ -24,8 +25,9 @@
 
   function contentBlock(block, index) {
     if (block.type === 'code') {
-      return '<div class="review-code"><p>' + esc(block.language || '示例') + '</p>' +
-        '<pre tabindex="0" aria-label="' + esc((block.language || '文本') + '示例') + '"><code>' +
+      var label = (codeLanguages[block.language] || block.language || '文本') + '示例';
+      return '<div class="review-code"><p>' + esc(label) + '</p>' +
+        '<pre tabindex="0" aria-label="' + esc(label) + '"><code>' +
         esc(block.text) + '</code></pre></div>';
     }
     return P.sectionHTML(block, index);
@@ -59,6 +61,10 @@
       '<p>' + esc(selected.summary) + '</p></header><div class="lesson-body review-body">' +
       (selected.sections || []).map(contentBlock).join('') + '</div>';
 
+    if (selected.id === 'profit') {
+      html += '<p class="lesson-practice"><a class="text-link" href="#/practice?mode=interview">查看理线夹综合题的完整搜索词样表</a></p>';
+    }
+
     if (selected.id === 'technical') {
       html += '<p class="lesson-practice"><a class="text-link" href="#/projects/olist">数据分析案例 · Olist 履约与差评分析</a></p>';
     }
@@ -77,7 +83,7 @@
     }
 
     html += '<section class="review-notes" aria-labelledby="review-notes-title"><h2 id="review-notes-title">写下我的回答</h2>' +
-      '<p id="review-note-help">简历中的姓名、学校和任职经历已填入讲义。这里可补充具体站点、真实案例、操作权限和面试反馈。保存后保留在当前浏览器，并包含在本站的数据备份中。</p>' +
+      '<p id="review-note-help">讲义按简历整理了任职时间和职责。这里可补充姓名、学校、具体站点、真实案例、操作权限和面试反馈。保存后保留在当前浏览器，并包含在本站的数据备份中。</p>' +
       ((selected.prompts || []).length ? '<ul class="review-prompts">' + selected.prompts.map(function (prompt) { return '<li>' + esc(prompt) + '</li>'; }).join('') + '</ul>' : '') +
       '<form id="review-note-form"><label class="review-note-label" for="review-note">我的经历与口述稿</label>' +
       '<textarea class="input" id="review-note" rows="7" aria-describedby="review-note-help review-note-status" placeholder="用自己的真实经历写一段回答…">' + esc(note) + '</textarea>' +

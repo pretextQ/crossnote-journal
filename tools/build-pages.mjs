@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, lstatSync, mkdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 if (!process.argv[2]) throw new Error('Usage: node tools/build-pages.mjs <output-directory>');
 const output = path.resolve(process.argv[2]);
-if (output === root) throw new Error('Build output would overwrite the source index.html.');
+if (output === root || (lstatSync(output, { throwIfNoEntry: false }) && realpathSync(output) === realpathSync(root))) {
+  throw new Error('Build output would overwrite the source index.html.');
+}
 
 function contentVersion(content) {
   return createHash('sha256').update(content).digest('hex').slice(0, 16);
@@ -39,8 +41,19 @@ const bundlePath = 'assets/js/site.js';
 const script = '<script defer src="' + bundlePath + '?v=' + version + '"></script>';
 
 mkdirSync(output, { recursive: true });
+const localAudit = path.join(root, 'docs', 'AUDIT-FIXLIST.md');
+const staleAudit = path.join(output, 'docs', path.basename(localAudit));
+if (lstatSync(staleAudit, { throwIfNoEntry: false })) {
+  if (realpathSync(path.dirname(staleAudit)) === realpathSync(path.dirname(localAudit))) {
+    throw new Error('Build output docs would overwrite the source docs.');
+  }
+  unlinkSync(staleAudit);
+}
 for (const entry of ['assets', 'docs', 'README.md']) {
-  cpSync(path.join(root, entry), path.join(output, entry), { recursive: true });
+  cpSync(path.join(root, entry), path.join(output, entry), {
+    recursive: true,
+    filter: source => source !== localAudit
+  });
 }
 writeFileSync(path.join(output, bundlePath), bundle);
 writeFileSync(path.join(output, 'index.html'), versionStylesheets(html.replace(scriptBlock[0], script), '.'));

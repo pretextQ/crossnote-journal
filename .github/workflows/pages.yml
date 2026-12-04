@@ -19,10 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
       - name: Validate content data
         run: node tools/validate-content.mjs
-      - name: Test practice, training and backup integration
-        run: node --test tools/practice.test.mjs tools/training.test.mjs tools/review.test.mjs
+      - name: Test validation, practice, training and backup
+        run: node --test tools/content.test.mjs tools/practice.test.mjs tools/training.test.mjs tools/review.test.mjs
       - name: Prepare static site
         run: node tools/build-pages.mjs "$RUNNER_TEMP/pretextq-pages"
       - uses: actions/configure-pages@v5

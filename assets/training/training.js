@@ -1408,7 +1408,7 @@ function renderL6() {
       var lb = s.labels[i] || '保持';
       var isRight = lb === r.answer;
       var cls = s.submitted ? (isRight ? 'row-ok' : 'row-no') : '';
-      var tagCls = lb === '保持' ? '' : (lb === '提价' ? 'up' : (lb === '降价' ? 'down' : 'neg'));
+      var tagCls = { '提高竞价': 'up', '降低竞价': 'down', '否定': 'neg' }[lb] || '';
       var pillCls = r.match === '精准' ? 'blue' : (r.match === '词组' ? 'purple' : '');
       return '<tr class="' + cls + '">' +
         '<td class="tl name">' + r.kw + '</td>' +
@@ -1432,7 +1432,7 @@ function renderL6() {
       '<th class="tr">花费</th><th class="tr">订单</th><th class="tr">ACOS</th><th>你的处理</th>' +
       (s.submitted ? '<th class="tl">为什么</th>' : '') + '</tr></thead>' +
       '<tbody>' + rows + '</tbody></table>' +
-      '<div class="erp-foot">这里是单个词的数据 · 点「保持」循环：保持 \u2192 提价 \u2192 降价 \u2192 否定</div>';
+      '<div class="erp-foot">这里是单个词的数据 · 点「保持」循环：' + CYCLE.join(' → ') + '。提交后不能修改。</div>';
   }
 
   /* ---------- 结果小结 ---------- */
@@ -1737,6 +1737,10 @@ function d2Calc(price) {
 
 var D2_PRICE_MIN = 11.99;
 var D2_PRICE_MAX = 21.99;
+function d2PricePercent(price) {
+  return (price - D2_PRICE_MIN) / (D2_PRICE_MAX - D2_PRICE_MIN) * 100;
+}
+
 function d2BestPrice() {
   var best = { price: D2_PRICE_MIN, total: -Infinity };
   for (var cents = 1199; cents <= 2199; cents += 50) {
@@ -1758,11 +1762,14 @@ function renderD2Price() {
     if (v > maxP) maxP = v;
   }
   for (var q = D2_PRICE_MIN; q <= D2_PRICE_MAX + 0.001; q += 0.5) {
-    var x = (q - D2_PRICE_MIN) / (D2_PRICE_MAX - D2_PRICE_MIN) * 100;
+    var x = d2PricePercent(q);
     var y = 100 - (Math.max(0, d2Calc(q).total) / maxP) * 100;
     pts.push(x.toFixed(2) + ',' + y.toFixed(2));
   }
-  var markX = ((s.price - D2_PRICE_MIN) / (D2_PRICE_MAX - D2_PRICE_MIN) * 100).toFixed(2);
+  var markX = d2PricePercent(s.price).toFixed(2);
+  var xTicks = [D2_PRICE_MIN, 15.99, 19.99, D2_PRICE_MAX].map(function (price) {
+    return '<span style="left:' + d2PricePercent(price).toFixed(2) + '%">$' + price.toFixed(2) + '</span>';
+  }).join('');
 
   var result = '';
   if (s.submitted) {
@@ -1802,7 +1809,7 @@ function renderD2Price() {
           <line id="pr-marker" x1="${markX}" y1="0" x2="${markX}" y2="100"
             stroke="#f59e0b" stroke-width="2" vector-effect="non-scaling-stroke"/>
         </svg>
-        <div class="d2-chart-x"><span>$11.99</span><span>$15.99</span><span>$19.99</span><span>$21.99</span></div>
+        <div class="d2-chart-x">${xTicks}</div>
         <div class="d2-chart-t">纵轴 = 月贡献</div>
       </div>
 
@@ -1833,27 +1840,30 @@ var D2_BSR = (function () {
   return a;
 })();
 
+var D2_BSR_AFTER_PROMOTION = D2_BSR.slice(39);
+var D2_BSR_RANGE = '#' + Math.min.apply(null, D2_BSR_AFTER_PROMOTION) + ' 至 #' + Math.max.apply(null, D2_BSR_AFTER_PROMOTION);
+
 var D2_Q1 = {
-  q: 'TurboCharge 60 天里从 #4200 冲到 #380。它是靠什么起来的？',
+  q: 'TurboCharge 从 #4200 一度升到 #380。结合图上标注，当前能确认什么？',
   opts: [
-    { id: 'a', t: '第 31 天报秒杀，冲量后用广告位把排名接住', ok: true,
-      fb: '对。第 31 天指数级陡涨、第 38 天再次下探——这两个点正好对上秒杀和 7 天促销。更关键的是活动结束后排名稳在 #900，没掉回 #4000——只能说明样本中排名有所维持；广告是否起作用，还需进一步核对数据。' },
-    { id: 'b', t: '自然增长，评论慢慢攒起来的', ok: false,
-      fb: '看斜率就知道不对。自然增长是一条缓坡，它是一夜之间从 #4200 到 #380 —— 只有活动或者大幅降价能做出这种曲线。' },
-    { id: 'c', t: '站外刷单冲的排名', ok: false,
-      fb: '可能，但从数据上没法这么判断。而且刷单的排名通常撑不过两周就掉回去，它却稳住了——更合理的解释是活动 + 广告承接。' }
+    { id: 'a', t: '排名跳升与秒杀时点重合，广告作用仍需核对', ok: true,
+      fb: '对。第 31 天排名升到 #380，第 39 天再次改善，与图上标注的促销时间重合。第 40 至 60 天的排名在 ' + D2_BSR_RANGE + ' 之间。广告是否帮助稳住排名，还需核对投放和归因订单。' },
+    { id: 'b', t: '评论增长足以证明排名由自然销量带动', ok: false,
+      fb: '第 31 天排名跳升，与促销事件重合。排名曲线不能单独证明是自然增长，也不能仅凭斜率确定哪项操作产生了效果。' },
+    { id: 'c', t: '排名突变说明存在站外违规交易', ok: false,
+      fb: '单凭排名和评论走势不能判断是否存在违规交易。先对照已知活动时点，再核对订单和广告数据。' }
   ]
 };
 
 var D2_Q2 = {
-  q: '你想复刻它的打法，第一步该做什么？',
+  q: '如果想检验本题的活动与广告方案，第一步该做什么？',
   opts: [
-    { id: 'a', t: '提前备货，报名下一场秒杀，同时把广告预算预留出来', ok: true,
-      fb: '对。活动是“引爆”，广告是“接住”——两个都要提前准备。而且秒杀有库存门槛，货不到位连名都报不上。' },
+    { id: 'a', t: '先核对活动资格、库存和利润，再设广告测试预算', ok: true,
+      fb: '对。先核对活动资格、库存、费用和利润，再单独记录活动期间和活动后的广告数据，以便检验广告是否起到承接作用。' },
     { id: 'b', t: '先把广告预算翻倍，把排名推上去', ok: false,
-      fb: '光靠广告推排名，成本极高，而且预算一停排名就掉。它的曲线说明“活动在前、广告在后”才是顺序。' },
+      fb: '先翻倍预算会多花钱，却不能验证活动和广告各自的效果。应先定观察窗口和预算上限，再按同一口径记录结果。' },
     { id: 'c', t: '直接降价到竞品的一半，用价格换排名', ok: false,
-      fb: '降价确实能冲量，但会拉低你的价格历史，锁死后续活动空间，而且恢复原价后排名立刻回落。' }
+      fb: '降价会改变本题原有条件，也可能影响单件利润和后续活动参考价。先核对规则和利润，避免同时改变过多变量。' }
   ]
 };
 
@@ -1895,16 +1905,20 @@ function renderD2Comp() {
         </svg>
         <div class="d2-chart-tag" style="left:${30 / 59 * 100}%">秒杀</div>
         <div class="d2-chart-tag" style="left:${38 / 59 * 100}%;background:#8b5cf6">7天促销</div>
-        <div class="d2-chart-x"><span>第 1 天</span><span>第 20 天</span><span>第 40 天</span><span>第 60 天</span></div>
+        <div class="d2-chart-x">${[1, 20, 40, D2_BSR.length].map(function (day) {
+          var position = (day - 1) / (D2_BSR.length - 1) * 100;
+          return '<span style="left:' + position + '%">第 ' + day + ' 天</span>';
+        }).join('')}</div>
         <div class="d2-chart-t">纵轴越往上 = 排名越差（BSR 数字越大）</div>
       </div>
 
       <div class="d2-facts">
         <span>评论：180 \u2192 720 条</span>
-        <span>活动后排名稳定在 #900</span>
+        <span>第 40 至 60 天：${D2_BSR_RANGE}</span>
         <span>售价全程没变（$21.99）</span>
       </div>
 
+      <p class="mut">每题选择后会显示解析，本次选择不能更改。</p>
       <div class="d2-h">第 1 问</div>
       <div class="opts">${opts(D2_Q1, s.q1, 'APP.d2c.pick1')}</div>
 
@@ -1913,7 +1927,7 @@ function renderD2Comp() {
     </div>
 
     ${s.q2 ? '<div class="fbpanel">' +
-      quote('面试这么说：<b>「判断竞品怎么起来的，就看斜率。陡涨必有活动，评论同步暴涨说明单量真起来了，活动后排名守得住说明广告接住了。你要复刻，就是‘备货 → 报活动 → 广告承接’这三步。」</b>') +
+      quote('面试这么说：<b>「我先把排名变化和已知活动时点对齐，再看活动后能否维持。排名与评论只能提供线索。要判断广告是否帮助维持排名，还得核对同周期的广告花费、归因订单和总销量。」</b>') +
       '<button class="btn primary" onclick="APP.go()">13:30 · 去做词表 \u2192</button></div>' : ''}
   </div>`;
 }
@@ -1987,7 +2001,7 @@ function renderD2Words() {
 }
 
 /* ---------------- 14:40 Listing 编写 ---------------- */
-var D2_BANNED = ['best', '#1', 'no.1', 'cheapest', 'guarantee', 'fda'];
+var D2_BANNED = /(?:^|[^a-z0-9])(?:best|#1|no\.1|cheapest|guarantee|fda)(?=$|[^a-z0-9])/i;
 
 /* 标题的七段结构（参考《标题五行——述句》）：
    品牌词 + 主关键词 + 核心属性词 + 关键功能 + 长尾/设备词 + 合规 + 长度 */
@@ -1999,7 +2013,7 @@ function d2CheckTitle(t) {
     { k: 'spec', seg: '核心属性词', ok: /65w|3-port|3 port|usb-c/.test(low), t: '包含核心属性（65W / 3-Port / USB-C）' },
     { k: 'func', seg: '关键功能', ok: /fast charging|pd|qc/.test(low), t: '包含关键功能（Fast Charging / PD / QC）' },
     { k: 'device', seg: '长尾+设备词', ok: /iphone|samsung|ipad|galaxy/.test(low), t: '包含兼容设备（iPhone / Samsung / iPad）' },
-    { k: 'safe', seg: '用词初筛', ok: t.trim().length > 0 && !D2_BANNED.some(function (b) { return low.indexOf(b) >= 0; }), t: '未发现本练习的风险用词（不能替代平台审核）' },
+    { k: 'safe', seg: '用词初筛', ok: t.trim().length > 0 && !D2_BANNED.test(t), t: '未发现本练习的风险用词（不能替代平台审核）' },
     { k: 'len', seg: '长度', ok: t.trim().length > 0 && t.trim().length <= 180, t: '本练习长度 ≤ 180 个字符（当前 ' + t.trim().length + '）' }
   ];
 }
@@ -2099,6 +2113,7 @@ function renderD2Listing() {
 
     <div class="d2-card" data-term="Embed">
       <div class="d2-h">商品标题 · 七段结构</div>
+      <p class="mut">提交后会显示各项反馈，本次标题与五点不能再编辑。</p>
       <label for="d2-title" class="field-label">写下商品标题</label><input class="d2-input" id="d2-title" maxlength="300" value="${escapeTraining(s.title)}"
         ${s.submitted ? 'disabled' : ''}
         placeholder="VOLTPEAK 65W USB-C Car Charger, 3-Port Fast Charging for iPhone 15"
@@ -2514,6 +2529,7 @@ function renderD3Diag() {
       answered === D3_DIAG.length
         ? '<button class="btn primary sm" onclick="APP.go()">11:00 · 去看广告类型 \u2192</button>'
         : '<span class="lv-count">' + answered + '/' + D3_DIAG.length + ' 已答</span>')}
+    <p class="mut">每题选择后会显示解析，本次选择不能更改。</p>
     ${cards}
     ${answered === D3_DIAG.length
       ? '<div class="fbpanel">' + quote('面试这么说：<b>「广告出问题先别急着调价。先分清楚是曝光、点击还是转化出了问题——曝光看能不能展示，点击看门口吸引力，转化看进来的人和页面承接。三段定位完了，才知道该动哪儿。」</b>') + '</div>'
@@ -2574,6 +2590,7 @@ function renderD3Types() {
         : '<button class="btn sm" ' + (done ? '' : 'disabled') + ' onclick="APP.d3type.submit()">提交匹配</button>')}
     <div class="d2-card">
       <div class="d2-h">目的 → 类型 + 竞价策略</div>
+      <p class="mut">核对全部配对后提交。提交后可查看解析，答案不能更改。</p>
       <table class="erp-table">
         <thead><tr>
           <th class="tl">投放目的</th><th>广告类型</th><th>竞价策略</th>
@@ -2635,10 +2652,11 @@ function renderD3Report() {
 
   return `
   <div class="lv">
-    ${levelBar('14:00', '十个报表各回答什么问题 —— <b>给问题选报表</b>',
+    ${levelBar('14:00', '十个业务问题 —— <b>给每个问题选报表</b>',
       answered === D3_REPORT_Q.length
         ? '<button class="btn primary sm" onclick="APP.go()">16:00 · 去面试 \u2192</button>'
         : '<span class="lv-count">' + answered + '/' + D3_REPORT_Q.length + ' 已答</span>')}
+    <p class="mut">每题选择后会显示解析，本次选择不能更改。</p>
     ${cards}
     ${answered === D3_REPORT_Q.length
       ? '<div class="fbpanel">' + quote('面试这么说：<b>「报表不是越多越好，每张表回答一个问题。要找浪费的搜索词看搜索词报告，要看位置效果看广告位报告，要判断预算够不够看预算报告。先想清楚问题，再去打开对应的表。」</b>') + '</div>'
@@ -2914,7 +2932,7 @@ function renderD3ReportCard() {
         <thead><tr><th class="tl">环节</th><th class="tr">得分</th><th class="tl">进度</th></tr></thead>
         <tbody>${scoreRows}</tbody>
       </table>
-      <div class="erp-foot">术语已阅读 ${APP.learned.length} / ${totalTerms} · 得分允许重试，不等同于实际岗位能力</div>
+      <div class="erp-foot">术语已阅读 ${APP.learned.length} / ${totalTerms} · 得分反映本次答案。归因与面试情境中有重选按钮的题目可以重试。</div>
     </div>
 
     ${reflectionFields()}
@@ -3648,7 +3666,7 @@ var APP = {
       set('pr-total', '$' + c.total);
       var m = document.getElementById('pr-marker');
       if (m) {
-        var pct = (p - D2_PRICE_MIN) / (D2_PRICE_MAX - D2_PRICE_MIN) * 100;
+        var pct = d2PricePercent(p);
         m.setAttribute('x1', pct);
         m.setAttribute('x2', pct);
       }

@@ -5,3 +5,6 @@ node_modules/
 
 # 本地面试复习资料（含简历 PDF，不入库）
 面试冲刺/
+
+# 本地审计含面试资料口径，保留在工作区
+/docs/AUDIT-FIXLIST.md

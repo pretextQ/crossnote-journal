@@ -53,6 +53,35 @@ test('displayed costs reconcile with contribution and recommendation follows the
   assert.match(c.renderD2Price(), /最高点约为 \$16.49/);
 });
 
+test('keyword action labels keep separate colors before submission', () => {
+  const { context: c } = runtime();
+  Object.assign(c.APP.l6, { view: 'keywords', cid: 'c1', gid: 'g1' });
+  const keyword = c.KW_GID.indexOf('g1');
+  for (const [label, style] of [['提高竞价', 'up'], ['降低竞价', 'down'], ['否定', 'neg']]) {
+    c.APP.l6.labels[keyword] = label;
+    const html = c.renderL6();
+    assert.match(html, new RegExp('class="tagbtn ' + style + '"[^>]*>' + label));
+  }
+});
+
+test('training chart labels track the simulated data', () => {
+  const { context: c } = runtime();
+  const pricing = c.renderD2Price();
+  assert.match(pricing, /id="pr-marker" x1="40\.00"/);
+  assert.match(pricing, /left:40\.00%">\$15\.99/);
+  assert.match(pricing, /left:80\.00%">\$19\.99/);
+  assert.match(c.renderD2Comp(), /第 40 至 60 天：#697 至 #757/);
+  assert.match(c.D2_Q1.opts[0].fb, /第 39 天再次改善/);
+});
+
+test('title initial check matches complete risk terms', () => {
+  const { context: c } = runtime();
+  const passes = title => c.d2CheckTitle(title).find(check => check.k === 'safe').ok;
+  assert.ok(passes('VOLTPEAK Car Charger with Warranty Guaranteed'));
+  assert.ok(!passes('VOLTPEAK Car Charger – Best in Class'));
+  assert.ok(!passes('VOLTPEAK Car Charger (#1)'));
+});
+
 test('reading and jumping do not award assessment points', () => {
   const { context: c } = runtime(new Map(), '?mode=review', '#d3p');
   assert.equal(c.trainingReport().got, 0);

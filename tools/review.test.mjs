@@ -26,6 +26,10 @@ test('all review chapters render with complete tables, unique IDs and no contact
   const sections = context.__REVIEW_SECTIONS;
   assert.equal(sections.length, 12);
   assert.equal(new Set(sections.map(section => section.id)).size, 12);
+  const questions = sections.flatMap(section => section.questions.map(question =>
+    question.q.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  ));
+  assert.equal(new Set(questions).size, questions.length);
   for (const section of sections) {
     assert.ok(section.sections.length > 0, section.id);
     for (const block of section.sections) {
@@ -38,6 +42,18 @@ test('all review chapters render with complete tables, unique IDs and no contact
     assert.doesNotMatch(html, /undefined|\[object Object\]/);
   }
   assert.doesNotMatch(JSON.stringify(sections), /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b1[3-9]\d{9}\b/i);
+});
+
+test('example links keep the two search term samples distinct', () => {
+  const { context } = runtime();
+  const excel = context.CJ.pages.review({}, { section: 'excel' });
+  const profit = context.CJ.pages.review({}, { section: 'profit' });
+  assert.match(excel, /浴室五金 Excel 样表/);
+  assert.match(excel, /243 美元/);
+  assert.match(profit, /理线夹面试综合题的同一周数据/);
+  assert.match(profit, /归因销售额 120 ＋ 96/);
+  assert.match(profit, /href="#\/practice\?mode=interview"/);
+  assert.match(profit, /aria-label="文本示例"/);
 });
 
 test('review notes and completion survive reload, backup, import and reset', () => {

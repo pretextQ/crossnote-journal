@@ -21,6 +21,6 @@
       (report ? '<section class="training-report card"><h2>最近的练习记录</h2><p>当前答案：<b>' + esc(report.got) + ' / ' + esc(report.total) + '</b> 分；已填写复盘：' + esc(report.reflections) + ' / 2 项。</p><a class="btn sm" href="assets/training/index.html?mode=review#d3p">查看实训报告</a></section>' : '') +
       '<section class="training-guide"><h2>怎样练更有用</h2><ol><li>先看题目和数据，说出你的判断，再提交答案。</li><li>看解析时核对假设和计算口径。每关下方都有对应课时。</li><li>完成后写下自己的复盘，检查是否说清依据、动作和验证指标。</li></ol>' +
       '<p>所有商品、店铺、数据和界面均为教学模拟。题目中的费用、门槛和竞价区间是场景假设；实际运营请核对对应站点的最新规则。</p>' +
-      '<p>实训进度、答案和复盘保存在本机，可在<a href="#/backup">数据与备份</a>中一起导出。练习得分仅反映当前答案，支持重试。</p></section></div>';
+      '<p>实训进度、答案和复盘保存在本机，可在<a href="#/backup">数据与备份</a>中一起导出。得分反映本次答案。提供重选按钮的题目可以重试，其余按页面提示提交。</p></section></div>';
   };
 })(window);

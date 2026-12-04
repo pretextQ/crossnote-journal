@@ -17,6 +17,16 @@
     return a;
   }
 
+  function quizEntry(question) {
+    var order = shuffle(question.options.map(function (_, index) { return index; }));
+    return { question: question, order: order, answer: order.indexOf(question.answer) };
+  }
+
+  function currentWrongQuestions() {
+    var current = new Map(bank().map(function (question) { return [store.qkey(question), question]; }));
+    return store.wrongList().map(function (saved) { return current.get(saved.key) || saved; });
+  }
+
   P.practice = function (params, query) {
     var mode = query.mode || '';
     if (mode === 'interview') return P.interview();
@@ -27,12 +37,12 @@
     if (mode === 'quiz' || mode === 'wrong') {
       if (!session || session.mode !== mode || session.moduleId !== moduleId) {
         var wrong = mode === 'wrong';
-        var list = wrong ? store.wrongList() : shuffle(bank().filter(function (q) {
+        var list = wrong ? currentWrongQuestions() : shuffle(bank().filter(function (q) {
           return !moduleId || q.moduleId === moduleId;
         })).slice(0, 10);
         if (!list.length) return '<div class="empty"><p>' + (wrong ? '没有待复习的错题。' : '这里还没有练习题。') +
           '</p><a class="btn" href="#/practice">返回练习</a></div>';
-        session = { list: list, i: 0, picked: null, score: 0, done: false, mode: mode, moduleId: moduleId };
+        session = { list: list.map(quizEntry), i: 0, picked: null, score: 0, done: false, mode: mode, moduleId: moduleId };
       }
       return quizHTML();
     }
@@ -78,16 +88,17 @@
       h += '</div></div></div>';
       return h;
     }
-    var q = s.list[s.i];
+    var entry = s.list[s.i];
+    var q = entry.question;
     var h = '<div class="quiz-wrap">';
     var label = s.mode === 'wrong' ? '错题复习' : (s.moduleId ? esc(modName(s.moduleId)) : '随机练习');
     h += '<div class="quiz-progress"><span>' + (s.i + 1) + ' / ' + s.list.length + '</span><span class="bar"><i style="width:' + Math.round(s.i / s.list.length * 100) + '%"></i></span><span>' + label + '</span></div>';
     h += '<div class="qcard">';
     h += '<div class="qmeta"><span class="tag">' + esc(modName(q.moduleId)) + '</span><span>·</span><span>单选</span></div>';
-    h += '<div class="qtext">' + esc(q.q) + '</div>';
+    h += '<div class="qtext">' + esc(q.prompt || q.q) + '</div>';
     h += '<div class="opts" id="opts">';
-    (q.options || []).forEach(function (op, i) {
-      h += '<button type="button" class="opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + esc(op) + '</span></button>';
+    entry.order.forEach(function (option, i) {
+      h += '<button type="button" class="opt" data-i="' + i + '"><span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + esc(q.options[option]) + '</span></button>';
     });
     h += '</div>';
     h += '<div class="explain" id="explain" role="status"></div>';
@@ -108,16 +119,16 @@
     if (!s || s.done) return;
     var opts = ui.qsa('#opts .opt', root);
     if (!opts.length) return;
-    var q = s.list[s.i];
+    var entry = s.list[s.i];
     var explain = root.querySelector('#explain');
     var nextBtn = root.querySelector('#next-btn');
 
     function showAnswer() {
-      var correct = s.picked === q.answer;
-      opts[q.answer].classList.add('right');
+      var correct = s.picked === entry.answer;
+      opts[entry.answer].classList.add('right');
       if (!correct) opts[s.picked].classList.add('wrong');
       opts.forEach(function (el) { el.setAttribute('aria-disabled', 'true'); });
-      explain.innerHTML = '<b>' + (correct ? '答对了' : '正确答案：' + String.fromCharCode(65 + q.answer)) + '</b><br>' + esc(q.explain || '');
+      explain.innerHTML = '<b>' + (correct ? '答对了' : '正确答案：' + String.fromCharCode(65 + entry.answer)) + '</b><br>' + esc(entry.question.explain || '');
       explain.classList.add('on');
       nextBtn.disabled = false;
     }
@@ -127,9 +138,9 @@
       el.addEventListener('click', function () {
         if (s.picked !== null) return;
         s.picked = i;
-        var correct = i === q.answer;
+        var correct = i === entry.answer;
         if (correct) s.score += 1;
-        store.recordAnswer(q, i, correct);
+        store.recordAnswer(entry.question, entry.order[i], correct);
         showAnswer();
       });
     });
@@ -145,31 +156,29 @@
 
   /* ============ 笔记页 ============ */
   P.notes = function (params, query) {
-    var st = store.state;
-    var notes = st.notes.slice();
-    var q = (query.q || '').trim().toLowerCase();
-    if (q) notes = notes.filter(function (n) { return (n.text || '').toLowerCase().indexOf(q) >= 0; });
     var h = '<h1>笔记与回顾</h1>';
     h += '<p class="lead">在课时页随手记下的理解、疑问和待办，都汇总在这里。</p>';
     h += '<div class="gsearch" style="margin-top:20px"><input class="input" id="nq" aria-label="搜索笔记" placeholder="搜索笔记…" value="' + esc(query.q || '') + '">' +
-      '<span class="muted" style="font-size:13px;margin-left:auto">共 ' + st.notes.length + ' 条</span></div>';
-    if (!notes.length) {
-      h += '<div class="empty"><div class="big">✎</div><p>' + (st.notes.length ? '没有匹配的笔记。' : '还没有笔记。去任意课时页点「写一条笔记」。') + '</p></div>';
-    } else {
-      notes.forEach(function (n) {
-        var src = '';
-        if (n.lessonId) {
-          var f = findLessonById(n.lessonId);
-          if (f) src = '<a class="src" href="#/lesson/' + n.lessonId + '">' + esc(f.module.no + ' · ' + f.lesson.title) + '</a>';
-        }
-        h += '<div class="note-item"><div class="nh"><div>' + (src || '<span class="muted" style="font-size:13px">随手记</span>') +
-          '<div class="muted" style="font-size:13px">' + ui.fmtDateTime(n.createdAt) + '</div></div>' +
-          '<button class="icon-btn" aria-label="删除笔记" data-del="' + esc(n.id) + '">' + icon('trash', 14) + '</button></div>' +
-          '<div class="txt">' + esc(n.text) + '</div></div>';
-      });
-    }
-    return h;
+      '<span class="muted" id="notes-count" style="font-size:13px;margin-left:auto">共 ' + store.state.notes.length + ' 条</span></div>';
+    return h + '<div id="notes-results">' + notesHTML(query.q) + '</div>';
   };
+
+  function notesHTML(search) {
+    var all = store.state.notes;
+    var q = (search || '').trim().toLowerCase();
+    var notes = q ? all.filter(function (n) { return n.text.toLowerCase().indexOf(q) >= 0; }) : all;
+    if (!notes.length) {
+      return '<div class="empty"><div class="big">✎</div><p>' + (all.length ? '没有匹配的笔记。' : '还没有笔记。去任意课时页点「写一条笔记」。') + '</p></div>';
+    }
+    return notes.map(function (n) {
+      var f = n.lessonId && findLessonById(n.lessonId);
+      var src = f ? '<a class="src" href="#/lesson/' + n.lessonId + '">' + esc(f.module.no + ' · ' + f.lesson.title) + '</a>' : '';
+      return '<div class="note-item"><div class="nh"><div>' + (src || '<span class="muted" style="font-size:13px">随手记</span>') +
+        '<div class="muted" style="font-size:13px">' + ui.fmtDateTime(n.createdAt) + '</div></div>' +
+        '<button class="icon-btn" aria-label="删除笔记" data-del="' + esc(n.id) + '">' + icon('trash', 14) + '</button></div>' +
+        '<div class="txt">' + esc(n.text) + '</div></div>';
+    }).join('');
+  }
 
   function findLessonById(id) {
     var out = null;
@@ -177,19 +186,24 @@
     return out;
   }
 
-  P.bindNotes = function (root) {
+  P.bindNotes = function (root, params, query) {
     var input = root.querySelector('#nq');
-    var t = null;
-    if (input) input.addEventListener('input', function () {
-      clearTimeout(t);
-      t = setTimeout(function () { CJ.router.go('/notes?q=' + encodeURIComponent(input.value)); }, 260);
+    var results = root.querySelector('#notes-results');
+    var count = root.querySelector('#notes-count');
+    input.addEventListener('input', function () {
+      query.q = input.value;
+      var hash = '#/notes' + (query.q ? '?q=' + encodeURIComponent(query.q) : '');
+      global.history.replaceState(global.history.state, '', hash);
+      results.innerHTML = notesHTML(query.q);
     });
-    root.addEventListener('click', function (e) {
-      var d = e.target.closest('[data-del]');
-      if (!d) return;
-      store.removeNote(d.getAttribute('data-del'));
+    results.addEventListener('click', function (e) {
+      var button = e.target.closest('[data-del]');
+      if (!button) return;
+      store.removeNote(button.getAttribute('data-del'));
+      count.textContent = '共 ' + store.state.notes.length + ' 条';
+      results.innerHTML = notesHTML(query.q);
+      input.focus();
       ui.toast('已删除');
-      CJ.router.render();
     });
   };
 })(window);

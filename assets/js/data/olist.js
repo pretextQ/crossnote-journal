@@ -3,8 +3,7 @@ window.__OLIST_CASE = {
   "period": "2017 年 1 月至 2018 年 8 月",
   "baseline": {
     "orders": 95560,
-    "badOrders": 12266,
-    "badRate": 12.84
+    "badOrders": 12266
   },
   "groups": [
     {
@@ -46,19 +45,23 @@ window.__OLIST_CASE = {
   ],
   "transport": [
     {
-      "label": "准时订单",
+      "label": "最终准时签收",
       "orders": 89182,
       "before": 2.98,
       "after": 7.93
     },
     {
-      "label": "超期订单",
+      "label": "最终逾期签收",
       "orders": 6377,
       "before": 5.99,
       "after": 27.78
     }
   ],
   "transportShare": 87,
+  "transportScope": {
+    "inTransitEventuallyOnTime": 227,
+    "lateWithoutHandoff": 1
+  },
   "regions": [
     {
       "code": "RJ",
@@ -75,30 +78,27 @@ window.__OLIST_CASE = {
       "per100": 1.64
     }
   ],
+  // 品类估算差额由 SQL 未取整的差额四舍五入到两位小数。
   "cells": [
     {
       "category": "床品、卫浴与桌布",
       "orders": 1322,
-      "estimated": 105.4,
+      "estimated": 105.37,
       "per100": 7.97
     },
     {
       "category": "运动休闲",
       "orders": 878,
-      "estimated": 68.6,
+      "estimated": 68.60,
       "per100": 7.81
     },
     {
       "category": "电脑配件",
       "orders": 821,
-      "estimated": 59.9,
+      "estimated": 59.87,
       "per100": 7.29
     }
   ],
-  "scenario": {
-    "badRate": 9.75,
-    "dropPoints": 3.08
-  },
   "funnel": [
     {
       "label": "全表订单",

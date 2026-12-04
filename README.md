@@ -28,8 +28,8 @@
 
 除课程外还有：
 
-- **术语词典**：119 个词条，第一层是面试必备的 43 个核心词（ACOS、TACoS、CTR、CVR、SP/SB/SD、FBA、保本 ACOS 等），后三层按「基础 → 进阶 → 实战」递进；层内再按商品 / 平台 / 选品 / 广告 / 物流 / 结算 / 合规 / 客服分组，支持跨层搜索。
-- **对比速查**：11 组对比表（平台与载体、物流方式、广告类型、定价策略、收款方式、入驻主体、货源渠道、履约模式、目标市场合规、售后处理、广告预算分配）。
+- **术语词典**：119 个词条，第一层是面试必备的 43 个核心词（ACOS、TACoS、CTR、CVR、SP/SB/SD、FBA、保本ACOS 等），后三层按「基础 → 进阶 → 实战」递进；层内再按商品 / 平台 / 选品 / 广告 / 物流 / 结算 / 合规 / 客服分组，支持跨层搜索。
+- **对比速查**：11 组对比表（平台与载体对比、物流方式对比、广告类型对比、定价策略对比、收款方式对比、入驻主体与资质对比、货源渠道对比、履约模式对比、合规要求对比、售后处理方式对比、广告预算分配对比）。
 - **练习与复习**共有 89 道附解析的题。随机练习和模块练习每轮最多 10 题，错题复习会加载全部待复习错题。答错自动进入错题本，答对后移出。
 - **面试实练**：一道带成本和广告搜索词样表的综合题，以及五道运营情境追问，附口述示范、参考答法和自查要点。
 - **我的面试复习**：按工作经历组织的十二节完整讲义，包含五小时安排、Listing、Excel 公式、广告核算、FBA 库存、英文售后和技术追问。入口为 `#/review`，可按节标记复习、保存个人回答，并随 JSON 备份迁移。
@@ -52,7 +52,7 @@
 如果只能先改善一个州的一类订单，应该从哪里开始？这份个人项目使用 DuckDB SQL 和 Python，分析 2017 年 1 月至 2018 年 8 月下单、已签收且有评价的 **95,560 笔巴西电商订单**。 [查看在线案例](https://pretextq.github.io/crossnote-journal/#/projects/olist)
 
 - **差评集中度**。样本整体差评率为 **12.84%**。作答时已经超过承诺日、仍未签收的订单有 **4,039 单**，占样本的 **4.23%**，组内差评率为 **82.20%**，贡献了全部差评订单的 **27.07%**。
-- **履约时长**。交承运商至签收平均用时，准时组为 **7.93 天**，逾期组为 **27.78 天**。两组平均履约时长的差距约 **87%** 出现在这一段，可优先调取交接后的运单记录排查。
+- **履约时长**。以最终签收日判断是否逾期。交承运商至签收平均用时，准时组为 **7.93 天**，逾期组为 **27.78 天**。两组平均履约时长的差距约 **87%** 出现在这一段，可优先调取交接后的运单记录排查。
 - **试点选择**。案例以里约热内卢州（RJ）的床品、卫浴与桌布为试点，建议监测超承诺日仍未签收的比例、交接至签收的 P90 时长和差评率。若逾期未达组的差评率回到准时组水平，其他组维持观测值，则整体差评率的情景估算为 **9.75%**。实际试点效果需另行验证。
 
 ![四种履约状态的订单占比与差评率](assets/projects/olist/review-groups.png)
@@ -97,7 +97,7 @@ python -m http.server 8080
 
 仓库提供 [GitHub Actions 工作流](.github/workflows/pages.yml)。首次配置时，在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
 
-推送到 `main` 后，工作流依次校验内容、运行练习、实训和面试复习测试、打包静态文件并部署。也可从 Actions 页面手动触发。Fork 后的站点地址以自己仓库的 Pages 设置页为准。 [PretextQ 网站](https://pretextq.github.io/crossnote-journal/)
+推送到 `main` 后，工作流使用 Node.js 22 依次校验内容、运行练习、实训和面试复习测试、打包静态文件并部署。也可从 Actions 页面手动触发。Fork 后的站点地址以自己仓库的 Pages 设置页为准。 [PretextQ 网站](https://pretextq.github.io/crossnote-journal/)
 
 构建脚本分别合并主站与实训脚本，并为 JavaScript、CSS 和 CSS 引入的共享主题生成内容哈希版本。主题变化会同步更新引用它的样式地址，减少发布后新页面搭配旧缓存样式的问题。
 
@@ -114,6 +114,9 @@ python -m http.server 8080 --directory .shots/site-build
 
 ```text
 .
+├── .github/
+│   └── workflows/pages.yml    # GitHub Pages 构建与发布
+├── .gitignore                  # 本地与生成文件的忽略规则
 ├── index.html                  # 主站入口
 ├── assets/
 │   ├── css/
@@ -167,16 +170,16 @@ node tools/validate-content.mjs
 下列命令检查练习流程、岗位实训的公式和报告、面试复习回答的保存，以及进度恢复与备份。
 
 ```bash
-node --test tools/practice.test.mjs tools/training.test.mjs tools/review.test.mjs
+node --test tools/content.test.mjs tools/practice.test.mjs tools/training.test.mjs tools/review.test.mjs
 ```
 
-实训使用 `assets/training/index.html` 作为独立入口，样式与场景脚本分别位于同目录的 `training.css`、`training.js`；目录和课程映射在 `assets/js/data/training.js`。场景中的费用、活动门槛与需求曲线均为教学假设。定价成本由 `D2_COSTS` 统一定义，推荐价从同一模型计算。部署脚本会同时打包实训入口并给脚本、样式添加版本标识。
+实训使用 `assets/training/index.html` 作为独立入口，样式与场景脚本分别位于同目录的 `training.css`、`training.js`。目录和课程映射在 `assets/js/data/training.js`。场景中的费用、活动门槛与需求曲线均为教学假设。`assets/training/training.js` 中的 `D2_COSTS` 统一定义定价成本，推荐价也使用这组成本计算。部署脚本会同时打包实训入口并给脚本、样式添加版本标识。
 
 实训记录存入共用数据层的 `training` 字段，站点 JSON 导出、导入和清空操作包含这部分数据；实训内的“重新开始”只重置实训。术语阅读、当前答案得分和书面复盘分别记录，不将跳关或阅读直接计作掌握。
 
 更新 Olist 案例时，先在独立的 `olist-fulfillment-analytics` 分析项目重跑 SQL 和 Python，再同步站点汇总数据与图表，核对案例页和 README 使用同一版数值。静态构建直接打包这些产物。 [案例数据](assets/js/data/olist.js) · [案例图表](assets/projects/olist/)
 
-内容校验脚本会检查模块与课时结构、标题是否重复、表格行列对齐和题库选项是否重复。单课正文少于 1,000 字或同时缺少表格和步骤会报错，缺少表格或提示框也会收到写作警告。修改单个模块时，可指定模块编号查看它的问题及全站级提示。
+内容校验脚本会检查发布总量、模块与课时结构、标题和题干是否重复、表格行列对齐及题库选项。单课正文少于 1,000 字或同时缺少表格和步骤会报错，缺少表格或提示框也会收到写作警告。修改单个模块时，可指定模块编号查看它的问题及全站级提示。
 
 ```bash
 node tools/validate-content.mjs --module m03

@@ -124,28 +124,31 @@
   }
 
   P.bindSim = function (root) {
-    var s = simState();
-    root.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-sim]');
-      if (b) {
-        var i = Number(b.getAttribute('data-sim'));
-        var key = SIM_ORDER[s.step];
-        var opt = SIM[key].options[i];
+    var renderedStep = simState().step;
+    ui.qsa('[data-sim]', root).forEach(function (button, index) {
+      button.addEventListener('click', function () {
+        var s = simState();
+        if (s.done || s.step !== renderedStep) {
+          CJ.router.render();
+          return;
+        }
+        var step = SIM[SIM_ORDER[renderedStep]];
+        var opt = step.options[index];
         s.score = Math.max(0, Math.min(100, s.score + opt.eff.score));
         s.cash += opt.eff.cash;
         s.trust = Math.max(0, Math.min(100, s.trust + opt.eff.trust));
-        s.log.push({ text: SIM[key].title.replace(/^第 \d+ 步 · /, '') + '：' + opt.label, bad: opt.eff.score < 0 });
+        s.log.push({ text: step.title.replace(/^第 \d+ 步 · /, '') + '：' + opt.label, bad: opt.eff.score < 0 });
         s.step += 1;
         if (s.step >= SIM_ORDER.length) { s.done = true; s.score = Math.round(s.score * 0.75 + s.trust * 0.25); }
         store.saveSim(s);
         CJ.router.render();
-        return;
-      }
-      if (e.target.closest('#sim-reset')) {
-        store.saveSim({ step: 0, score: 50, cash: 0, trust: 50, log: [], done: false });
-        ui.toast('已重置，重新开始');
-        CJ.router.render();
-      }
+      }, { once: true });
+    });
+    var reset = root.querySelector('#sim-reset');
+    if (reset) reset.addEventListener('click', function () {
+      store.saveSim({ step: 0, score: 50, cash: 0, trust: 50, log: [], done: false });
+      ui.toast('已重置，重新开始');
+      CJ.router.render();
     });
   };
 })(window);

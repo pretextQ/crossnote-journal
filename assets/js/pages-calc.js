@@ -20,7 +20,7 @@
     h += field('fx', '汇率（CNY / USD）', v.fx, '按当期结汇价填');
     h += field('freight', '头程分摊（CNY / 件）', v.freight, '海运或空运按件摊销');
     h += '</fieldset><fieldset><legend>平台与运营费用</legend>';
-    h += field('commission', '平台佣金（%）', v.commission, '按类目，通常在大约 8 至 15 之间');
+    h += field('commission', '平台佣金（%）', v.commission, '15% 为样例。实际请按站点、收费类目和价格档位查平台费率表');
     h += field('fba', '配送费（USD / 件）', v.fba, 'FBA 或海外仓发货费');
     h += field('ads', '广告占商品总销售额（%）', v.ads, '同一商品、同一期间的广告花费 ÷ 商品总销售额');
     h += field('returns', '退货率（%）', v.returns, '样例假设每件退货的净损失为售价的 50%');

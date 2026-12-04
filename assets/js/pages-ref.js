@@ -236,7 +236,7 @@
       out.push({ title: m.title, kind: '模块', desc: m.subtitle, href: '#/module/' + m.id, text: [m.title, m.subtitle, m.intro, (m.outcomes || []).join(' ')].join(' ') });
       (m.lessons || []).forEach(function (l) {
         var bodyText = (l.sections || []).map(function (s) {
-          return [s.text, (s.items || []).map(function (x) { return typeof x === 'string' ? x : (x.title + ' ' + x.text); }).join(' '), (s.rows || []).map(function (r) { return r.join(' '); }).join(' ')].join(' ');
+          return [s.title, s.caption, s.text, (s.items || []).map(function (x) { return typeof x === 'string' ? x : (x.title + ' ' + x.text); }).join(' '), (s.rows || []).map(function (r) { return r.join(' '); }).join(' ')].join(' ');
         }).join(' ');
         out.push({ title: l.title, kind: '课时', desc: l.summary, href: '#/lesson/' + l.id, text: [l.title, l.summary, (l.keyPoints || []).join(' '), bodyText].join(' ') });
       });
@@ -249,8 +249,9 @@
         href: '#/review?section=' + encodeURIComponent(section.id),
         text: [section.title, section.summary, JSON.stringify(section.sections), JSON.stringify(section.questions)].join(' ') });
     });
-    quizBank().forEach(function (q, i) {
-      out.push({ title: q.q.slice(0, 40) + '…', kind: '题目', desc: q.explain || '', href: '#/practice?module=' + (q.moduleId || ''), text: [q.q, (q.options || []).join(' '), q.explain || ''].join(' ') });
+    quizBank().forEach(function (q) {
+      var prompt = q.prompt || q.q;
+      out.push({ title: prompt.slice(0, 40) + '…', kind: '题目', desc: q.explain || '', href: '#/practice?module=' + (q.moduleId || ''), text: [prompt, (q.options || []).join(' '), q.explain || ''].join(' ') });
     });
     [['/calc', '基础计算器', '净利率与定价测算'], ['/sim', '模拟订单', '六步走完一笔跨境订单'], ['/practice', '练习与复习', '刷题与错题本'], ['/practice?mode=interview', '跨境电商运营面试实练', '成本核算、广告搜索词复盘与口述追问'], ['/progress', '我的学习进度', '本机课时完成情况'], ['/notes', '笔记与回顾', '我的笔记'], ['/backup', '数据与备份', '导出与导入']].forEach(function (x) {
       out.push({ title: x[1], kind: '工具', desc: x[2], href: '#' + x[0], text: x.join(' ') });
