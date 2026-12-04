@@ -33,6 +33,17 @@
     return P.sectionHTML(block, index);
   }
 
+  function recitationHTML(drafts) {
+    if (!drafts.length) return '';
+    return '<section class="review-recite" aria-labelledby="review-recite-title"><h3 id="review-recite-title">背诵稿</h3>' +
+      drafts.map(function (draft) {
+        var lang = draft.lang === 'en' ? ' lang="en"' : '';
+        return '<div class="review-recite-draft"><h4>' + esc(draft.title) + '</h4><div' + lang + '>' +
+          draft.text.split('\n\n').map(function (paragraph) { return '<p>' + esc(paragraph) + '</p>'; }).join('') +
+          '</div></div>';
+      }).join('') + '</section>';
+  }
+
   P.review = function (params, query) {
     query = query || {};
     var list = sections();
@@ -46,6 +57,7 @@
     var note = (state.notes || {})[selected.id] || '';
     var count = doneCount();
     var nav = navigation(selected.id);
+    var drafts = selected.recitation || [];
     var sources = (selected.sources || []).filter(function (source) { return /^https:\/\/[^\s]+$/.test(source.url); });
 
     var html = '<div class="review-page" data-review-section="' + esc(selected.id) + '">' +
@@ -58,8 +70,8 @@
       '<nav aria-label="面试复习目录">' + nav + '</nav></details>' +
       (missing ? '<p class="review-fallback" role="status">未找到指定章节，已打开复习安排。</p>' : '') +
       '<article aria-labelledby="review-section-title"><header class="review-section-header"><h2 id="review-section-title">' + esc(selected.title) + '</h2>' +
-      '<p>' + esc(selected.summary) + '</p></header><div class="lesson-body review-body">' +
-      (selected.sections || []).map(contentBlock).join('') + '</div>';
+      '<p>' + esc(selected.summary) + '</p></header>' + recitationHTML(drafts) +
+      '<div class="lesson-body review-body">' + (selected.sections || []).map(contentBlock).join('') + '</div>';
 
     if (selected.id === 'profit') {
       html += '<p class="lesson-practice"><a class="text-link" href="#/practice?mode=interview">查看理线夹综合题的完整搜索词样表</a></p>';
@@ -83,10 +95,12 @@
     }
 
     html += '<section class="review-notes" aria-labelledby="review-notes-title"><h2 id="review-notes-title">写下我的回答</h2>' +
-      '<p id="review-note-help">讲义按简历整理了任职时间和职责。这里可补充姓名、学校、具体站点、真实案例、操作权限和面试反馈。保存后保留在当前浏览器，并包含在本站的数据备份中。</p>' +
+      '<p id="review-note-help">可以用本节背诵稿打底，再补上自己能核实的经历。保存后会留在当前浏览器，并包含在本站的数据备份中。</p>' +
       ((selected.prompts || []).length ? '<ul class="review-prompts">' + selected.prompts.map(function (prompt) { return '<li>' + esc(prompt) + '</li>'; }).join('') + '</ul>' : '') +
-      '<form id="review-note-form"><label class="review-note-label" for="review-note">我的经历与口述稿</label>' +
-      '<textarea class="input" id="review-note" rows="7" aria-describedby="review-note-help review-note-status" placeholder="用自己的真实经历写一段回答…">' + esc(note) + '</textarea>' +
+      '<form id="review-note-form"><div class="review-note-label-row"><label class="review-note-label" for="review-note">我的经历与口述稿</label>' +
+      (drafts.length ? '<button class="btn sm" type="button" id="review-use-draft" aria-controls="review-note">' +
+        (note.trim() ? '追加背诵稿' : '填入背诵稿') + '</button>' : '') + '</div>' +
+      '<textarea class="input" id="review-note" rows="7" aria-describedby="review-note-help review-note-status" placeholder="写一段你能开口讲的回答">' + esc(note) + '</textarea>' +
       '<div class="review-note-actions"><button class="btn primary" type="submit">保存回答</button>' +
       '<p id="review-note-status" role="status" aria-live="polite">' + (note ? '已载入本机保存的回答。' : '填写后点击保存，再切换章节。') + '</p></div></form></section>' +
       '<div class="review-complete"><button class="btn" type="button" id="review-done" aria-pressed="' + done + '">' +
@@ -107,10 +121,33 @@
     var doneStatus = root.querySelector('#review-done-status');
     var doneButton = root.querySelector('#review-done');
     var savedText = input.value;
+    var draftButton = root.querySelector('#review-use-draft');
+
+    function refreshDraftButton() {
+      if (draftButton) draftButton.textContent = input.value.trim() ? '追加背诵稿' : '填入背诵稿';
+    }
 
     input.addEventListener('input', function () {
+      refreshDraftButton();
       noteStatus.textContent = input.value === savedText ? '内容与上次保存一致。' : '有未保存的修改，请保存后切换章节。';
       noteStatus.classList.remove('review-save-error');
+    });
+    if (draftButton) draftButton.addEventListener('click', function () {
+      var section = sections().find(function (item) { return item.id === id; });
+      var draft = section.recitation.map(function (item) { return item.title + '\n' + item.text; }).join('\n\n');
+      var position = input.value.indexOf(draft);
+      noteStatus.classList.remove('review-save-error');
+      if (position === -1) {
+        var prefix = input.value.trim() ? input.value + '\n\n' : '';
+        position = prefix.length;
+        input.value = prefix + draft;
+        noteStatus.textContent = '已加入背诵稿。可继续修改，点击保存后会留在当前浏览器。';
+      } else {
+        noteStatus.textContent = '这份背诵稿已在回答中。';
+      }
+      refreshDraftButton();
+      input.focus();
+      input.setSelectionRange(position, position);
     });
     root.querySelector('#review-note-form').addEventListener('submit', function (event) {
       event.preventDefault();

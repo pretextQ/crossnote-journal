@@ -32,6 +32,8 @@ test('all review chapters render with complete tables, unique IDs and no contact
   assert.equal(new Set(questions).size, questions.length);
   for (const section of sections) {
     assert.ok(section.sections.length > 0, section.id);
+    assert.ok(section.recitation.length > 0, section.id);
+    assert.ok(section.recitation.every((draft) => draft.title && draft.text), section.id);
     for (const block of section.sections) {
       if (block.type === 'table') {
         for (const row of block.rows) assert.equal(row.length, block.head.length, section.id);
@@ -39,6 +41,8 @@ test('all review chapters render with complete tables, unique IDs and no contact
     }
     const html = context.CJ.pages.review({}, { section: section.id });
     assert.ok(html.includes(section.title), section.id);
+    assert.match(html, /<h3 id="review-recite-title">背诵稿<\/h3>/);
+    assert.match(html, /id="review-use-draft"/);
     assert.doesNotMatch(html, /undefined|\[object Object\]/);
   }
   assert.doesNotMatch(JSON.stringify(sections), /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b1[3-9]\d{9}\b/i);
@@ -115,4 +119,70 @@ test('saved answer HTML is escaped when the chapter renders', () => {
   const html = context.CJ.pages.review({}, { section: 'resume' });
   assert.doesNotMatch(html, /<img src=x/);
   assert.match(html, /&lt;\/textarea&gt;/);
+});
+
+
+test('recitation drafts can be added without replacing or automatically saving a personal answer', () => {
+  const { context, store } = runtime();
+  const initial = '我自己写的回答';
+  store.saveReviewSection('service', { note: initial });
+
+  function control(properties = {}) {
+    const events = new Map();
+    return Object.assign({
+      classList: { remove() {}, toggle() {} },
+      addEventListener(type, listener) { events.set(type, listener); },
+      emit(type) { events.get(type)({ preventDefault() {} }); }
+    }, properties);
+  }
+
+  const input = control({
+    value: initial,
+    focus() { this.focused = true; },
+    setSelectionRange(start) { this.selection = start; }
+  });
+  const button = control();
+  const noteStatus = control();
+  const form = control();
+  const root = {
+    querySelector(selector) {
+      return {
+        '[data-review-section]': { getAttribute: () => 'service' },
+        '#review-note': input,
+        '#review-note-status': noteStatus,
+        '#review-done-status': control(),
+        '#review-done': control(),
+        '#review-use-draft': button,
+        '#review-note-form': form
+      }[selector];
+    }
+  };
+
+  const html = context.CJ.pages.review({}, { section: 'service' });
+  assert.match(html, /追加背诵稿/);
+  assert.match(html, /lang="en"/);
+  assert.match(html, /我自己写的回答<\/textarea>/);
+  context.CJ.pages.bindReview(root);
+
+  button.emit('click');
+  const draft = input.value;
+  assert.ok(draft.startsWith(initial + '\n\n'));
+  assert.match(draft, /Hi, I’m sorry your item arrived damaged/);
+  assert.equal(input.selection, initial.length + 2);
+  assert.equal(input.focused, true);
+  assert.equal(store.state.review.notes.service, initial);
+
+  button.emit('click');
+  assert.equal(input.value, draft);
+  assert.match(noteStatus.textContent, /已在回答中/);
+  form.emit('submit');
+  assert.equal(store.state.review.notes.service, draft);
+  assert.match(noteStatus.textContent, /已保存在当前浏览器/);
+
+  input.value = '';
+  input.emit('input');
+  assert.equal(button.textContent, '填入背诵稿');
+  button.emit('click');
+  assert.ok(!input.value.includes(initial));
+  assert.equal(store.state.review.notes.service, draft);
 });
