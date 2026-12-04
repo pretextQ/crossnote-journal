@@ -42,7 +42,8 @@ test('all review chapters render with complete tables, unique IDs and no contact
     const html = context.CJ.pages.review({}, { section: section.id });
     assert.ok(html.includes(section.title), section.id);
     assert.match(html, /<h3 id="review-recite-title">背诵稿<\/h3>/);
-    assert.match(html, /id="review-use-draft"/);
+    assert.match(html, /id="review-use-draft" aria-controls="review-note" disabled>已填入背诵稿/);
+    assert.ok(html.match(/id="review-note"[^>]*>([\s\S]*?)<\/textarea>/)[1].includes(section.recitation[0].title), section.id);
     assert.doesNotMatch(html, /undefined|\[object Object\]/);
   }
   assert.doesNotMatch(JSON.stringify(sections), /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b1[3-9]\d{9}\b/i);
@@ -122,6 +123,22 @@ test('saved answer HTML is escaped when the chapter renders', () => {
 });
 
 
+test('the default draft appears when an answer is missing or blank without changing storage', () => {
+  const { context, store } = runtime();
+  const render = () => context.CJ.pages.review({}, { section: 'resume' });
+  let html = render();
+  assert.match(html, /id="review-note"[^>]*>90 秒自我介绍\n您好/);
+  assert.match(html, /已填入本节背诵稿/);
+  assert.equal(store.state.review.notes.resume, undefined);
+
+  for (const blank of ['', '  ']) {
+    store.saveReviewSection('resume', { note: blank });
+    html = render();
+    assert.match(html, /id="review-note"[^>]*>90 秒自我介绍\n您好/);
+    assert.equal(store.state.review.notes.resume, blank);
+  }
+});
+
 test('recitation drafts can be added without replacing or automatically saving a personal answer', () => {
   const { context, store } = runtime();
   const initial = '我自己写的回答';
@@ -170,6 +187,7 @@ test('recitation drafts can be added without replacing or automatically saving a
   assert.match(draft, /Hi, I’m sorry your item arrived damaged/);
   assert.equal(input.selection, initial.length + 2);
   assert.equal(input.focused, true);
+  assert.equal(button.disabled, true);
   assert.equal(store.state.review.notes.service, initial);
 
   button.emit('click');
@@ -182,7 +200,14 @@ test('recitation drafts can be added without replacing or automatically saving a
   input.value = '';
   input.emit('input');
   assert.equal(button.textContent, '填入背诵稿');
+  assert.equal(button.disabled, false);
   button.emit('click');
   assert.ok(!input.value.includes(initial));
   assert.equal(store.state.review.notes.service, draft);
+
+  input.value = '';
+  form.emit('submit');
+  assert.equal(store.state.review.notes.service, '');
+  assert.match(input.value, /英文破损回复/);
+  assert.match(noteStatus.textContent, /本机回答已清空/);
 });
